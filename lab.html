@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dựng lab Snort 3 và DVWA</title><style>
+:root{--ink:#231a2e;--mute:#665a72;--paper:#fcfbfd;--soft:#f3eff6;--line:#d9cfe0;--pig:#ad2a62;--pig-bg:#fbe9f0;--host:#275a94;--host-bg:#e8f0f9;--file:#56631f;--file-bg:#f0f3e0;--vm:#7a4a12;--vm-bg:#f8eedf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#ece6f1;--mute:#b3a6bf;--paper:#1b1522;--soft:#261e2f;--line:#443852;--pig:#ff9cc0;--pig-bg:#40202f;--host:#9cc6f5;--host-bg:#1d2f44;--file:#ccd98b;--file-bg:#2d321a;--vm:#efc088;--vm-bg:#3b2b18;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+a{color:var(--pig)}:focus-visible{outline:3px solid var(--pig);outline-offset:2px}
+.page{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1160px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 20px 28px 24px;border-right:1px solid var(--line)}
+nav h2{font-size:14px;font-weight:650;margin:18px 0 4px;color:var(--mute)}nav ul{list-style:none;margin:0;padding:0}
+nav a{display:block;padding:4px 0;color:var(--ink);text-decoration:none;font-size:15px}nav a:hover{color:var(--pig);text-decoration:underline}
+main{padding:36px 40px 80px;min-width:0}main>*{max-width:800px}
+h1{font-size:34px;line-height:1.2;letter-spacing:-.015em;font-weight:700;margin:0 0 12px;text-wrap:balance}
+section{padding-top:20px;margin-top:36px;border-top:1px solid var(--line)}
+section h2{font-size:24px;line-height:1.3;font-weight:680;margin:0 0 8px}section h3{font-size:18px;margin:26px 0 6px}
+p,ul,ol{margin:10px 0}li{margin:4px 0}.task{color:var(--mute);margin:0 0 12px}
+code{font-family:"Cascadia Code",Consolas,ui-monospace,Menlo,monospace;font-size:.88em;font-variant-ligatures:none}
+:not(pre)>code{background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.note{background:var(--soft);padding:14px 18px;border-radius:8px}
+.lead{font-size:17px;line-height:1.55;margin:0 0 12px}
+.goal{display:flex;gap:10px;background:var(--soft);border-radius:8px;padding:10px 16px;margin:0 0 14px;font-size:15px}
+.goal b{color:var(--pig);white-space:nowrap}
+.ok{padding:10px 14px;border-left:4px solid var(--pig);background:var(--pig-bg);border-radius:0 8px 8px 0}
+.gloss{background:var(--soft);border-radius:10px;padding:4px 20px 14px;margin:22px 0}
+.gloss>p{font-weight:650;margin:14px 0 0}
+.gloss dl{margin:0}.gloss dt{font-weight:650;margin-top:12px}.gloss dd{margin:3px 0 0}
+.does{color:var(--mute);font-size:14px;margin:4px 0 0}
+.roles{border:0;padding:0;margin:22px 0 0}.roles legend{font-weight:650;padding:0;margin-bottom:8px}
+.roles button{font:inherit;padding:8px 14px;min-height:42px;margin:0 6px 6px 0;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.roles button:hover{border-color:var(--pig)}.roles button[aria-pressed=true]{background:var(--pig);border-color:var(--pig);color:var(--paper);font-weight:650}
+.cmd{margin:14px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cmd figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 6px 4px 14px;font-size:14px;font-weight:600}
+.cmd button{font:inherit;font-weight:600;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 10px;cursor:pointer}.cmd button:hover{border-color:currentColor}
+.cmd pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--paper);line-height:1.55;tab-size:2}
+.cmd.lab figcaption{background:var(--pig-bg);color:var(--pig)}.cmd.host figcaption{background:var(--host-bg);color:var(--host)}
+.cmd.file figcaption{background:var(--file-bg);color:var(--file)}.cmd.vm figcaption,.cmd.kali figcaption{background:var(--vm-bg);color:var(--vm)}
+details{margin:16px 0;border:1px dashed var(--line);border-radius:8px}summary{cursor:pointer;padding:10px 14px;font-weight:600}details>div{padding:0 14px 6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;vertical-align:top;padding:9px 12px;border:1px solid var(--line)}th{background:var(--soft);font-weight:650}
+.net{margin:24px 0 8px;display:grid;grid-template-columns:minmax(0,1.25fr) 92px minmax(0,1fr) 92px minmax(0,.9fr);align-items:center}
+.net .in{grid-column:1/4;grid-row:1;align-self:stretch;border:2px dashed var(--line);border-radius:12px;margin:-14px}
+.net .cap{grid-column:1/4;grid-row:2;color:var(--mute);font-size:14px;padding-top:20px}
+.box{grid-row:1;position:relative;padding:12px 14px;border-radius:8px;font-size:15px;line-height:1.45}.box b{display:block}
+.box.l{grid-column:1;background:var(--pig-bg)}.box.d{grid-column:3;background:var(--soft)}.box.h{grid-column:5;background:var(--host-bg)}
+.wire.r{grid-column:2}.wire.lft{grid-column:4}.wire{grid-row:1;text-align:center;font-size:13px;color:var(--mute);line-height:1.3}.wire i{display:block;height:2px;background:var(--ink);margin:4px 6px;position:relative}
+.wire i:after{content:"";position:absolute;top:-4px;border:5px solid transparent}.wire.r i:after{right:-4px;border-left-color:var(--ink)}.wire.lft i:after{left:-4px;border-right-color:var(--ink)}
+[hidden]{display:none!important}
+@media (max-width:860px){.page{display:block}nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:20px}nav ul{columns:2}main{padding:24px 20px 60px}h1{font-size:28px}
+.net{display:block}.net .in{display:none}.net .cap{padding-top:8px}.wire{padding:6px 0}.wire i{display:none}}
+@media print{nav,.roles,.copy{display:none}.page{display:block}.cmd pre{white-space:pre-wrap}}
+</style></head>
+<body><div class="page"><nav aria-label="Mục lục"><div data-who="all"><h2>Phần chung, ai cũng làm</h2><ul><li><a href="#thu-muc">1. Tạo thư mục</a></li><li><a href="#dvwa">2. Bật DVWA</a></li><li><a href="#snort">3. Build Snort</a></li><li><a href="#script">4. Script và chạy thử</a></li></ul></div><div data-who="1"><h2>Người 1</h2><ul><li><a href="#p1-sqli">SQL injection</a></li><li><a href="#p1-trace">Theo dấu một request</a></li></ul></div><div data-who="2"><h2>Người 2</h2><ul><li><a href="#p2-build">Build trong máy ảo</a></li><li><a href="#p2-url">Snort đổi URL</a></li><li><a href="#p2-sai">Cấu hình sai</a></li><li><a href="#p2-mang">Mạng lab, chạy trực tiếp</a></li></ul></div><div data-who="3"><h2>Người 3</h2><ul><li><a href="#p3-buffer">So ba buffer</a></li><li><a href="#p3-xss">Tạo rule XSS</a></li><li><a href="#p3-path">Path traversal</a></li></ul></div><div data-who="4"><h2>Người 4</h2><ul><li><a href="#p4-https">HTTP và HTTPS</a></li><li><a href="#p4-brute">Brute-force</a></li></ul></div><div data-who="all"><h2>Dùng khi cần</h2><ul><li><a href="#kiem-cheo">Kiểm chéo</a></li><li><a href="#loi">Khi bị kẹt</a></li><li><a href="#luu">Lưu và tắt lab</a></li></ul></div></nav><main>
+<h1>Dựng lab Snort 3 và DVWA</h1>
+<p class="lead">Lab này cho bạn tự tay tấn công một web có lỗ hổng, rồi xem Snort có bắt được không. Mỗi người chạy trọn lab trên máy mình: làm bốn phần chung một lần, rồi làm phần của mình. Không ai phải chờ ai.</p>
+<p>Snort là phần mềm đọc lưu lượng mạng và báo động khi thấy dấu hiệu tấn công. DVWA là một trang web cố tình gài sẵn lỗ hổng, dùng để học. Cả hai chạy trong Docker nên không đụng gì tới máy thật.</p>
+<div class="net" role="img" aria-label="Container lab gửi request tới DVWA ở cổng 80 trong mạng Docker. Trình duyệt trên máy thật vào DVWA qua localhost cổng 4280.">
+<div class="in"></div>
+<div class="box l"><b>Container lab</b>curl gửi tấn công<br>tcpdump lưu pcap<br>Snort đọc pcap</div>
+<div class="wire r">cổng 80<i></i></div>
+<div class="box d"><b>DVWA</b>web có lỗ hổng<br>tên trong mạng: dvwa</div>
+<div class="wire lft">cổng 4280<i></i></div>
+<div class="box h"><b>Máy thật</b>trình duyệt, lệnh docker</div>
+<div class="cap">Khung nét đứt là mạng Docker tên dvwa_dvwa.</div>
+</div>
+<div class="gloss"><p>Vài từ sẽ gặp</p><dl>
+<dt>Container</dt><dd>Một máy Linux nhỏ chạy bên trong máy bạn, đã cài sẵn Snort. Xong việc xoá đi, máy thật không bị gì.</dd>
+<dt>Image</dt><dd>Bản đóng gói để tạo ra container. Build một lần, ai cũng tạo container từ nó được.</dd>
+<dt>Request</dt><dd>Một lần trình duyệt hay <code>curl</code> gửi yêu cầu tới web. Tấn công web chính là gửi request có nội dung xấu.</dd>
+<dt>pcap</dt><dd>File lưu lại các gói tin đã bắt trên mạng, để Snort đọc lại sau. Đọc là "pi-cap".</dd>
+<dt>Rule và alert</dt><dd>Rule là một dòng tả dấu hiệu của tấn công. Khớp dấu hiệu thì Snort tạo một alert (cảnh báo). Mỗi rule có một số hiệu <code>sid</code> và số lần sửa <code>rev</code>.</dd>
+<dt>Buffer</dt><dd>Một phần của request mà Snort đã tách sẵn, ví dụ riêng phần đường dẫn URL. Viết rule là chọn tìm trong buffer nào.</dd>
+<dt>Payload</dt><dd>Phần nội dung thật bên trong gói tin, tức dữ liệu người dùng gửi, khác với phần địa chỉ và cổng.</dd>
+</dl></div>
+<p class="note"><b>Các lệnh này chưa được chạy thử.</b> Chúng viết theo tài liệu và mã nguồn của Snort 3.13.3.0 và DVWA. Kết quả ghi trong bài là dự đoán. Chạy ra khác thì ghi lại, đó cũng là dữ liệu cho báo cáo.</p>
+<fieldset class="roles"><legend>Hiện phần của</legend>
+<button type="button" data-role="all" aria-pressed="true">Cả nhóm</button><button type="button" data-role="1" aria-pressed="false">Người 1</button><button type="button" data-role="2" aria-pressed="false">Người 2</button><button type="button" data-role="3" aria-pressed="false">Người 3</button><button type="button" data-role="4" aria-pressed="false">Người 4</button></fieldset>
+<section id="thu-muc" data-who="all"><h2>1. Tạo thư mục lab</h2>
+<p class="lead">Bước này tạo sẵn các thư mục để chứa file của lab và tải mã nguồn DVWA về máy. Chỉ làm một lần.</p>
+<p>Trước khi bắt đầu, máy cần có <b>Docker Desktop</b> (hoặc Docker trên Linux) và <b>Git</b>. Mọi file của lab sẽ nằm gọn trong một thư mục tên <code>snort-lab</code>.</p>
+<figure class="cmd host"><figcaption><span>Máy thật, ở chỗ muốn đặt thư mục lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>mkdir snort-lab
+cd snort-lab
+mkdir image
+mkdir conf
+mkdir rules
+mkdir pcap
+mkdir log
+git clone https://github.com/digininja/DVWA.git</code></pre></figure>
+<p>Các lệnh ghi “máy thật” chạy được cả trong PowerShell lẫn Terminal của Mac và Linux.</p></section><section id="dvwa" data-who="all"><h2>2. Bật DVWA</h2>
+<p class="lead">Bước này mở trang web có lỗ hổng để cả nhóm tấn công thử. Đây là bia tập bắn, chạy riêng trong máy bạn.</p>
+<p>Tạo file dưới đây trong thư mục <code>DVWA</code>. Nó đặt sẵn mức bảo mật thấp nhất và bỏ luôn bước đăng nhập, nhờ vậy khi gửi request bằng <code>curl</code> bạn không cần lo tới cookie đăng nhập.</p>
+<figure class="cmd file"><figcaption><span>Nội dung file DVWA/compose.override.yml</span><button type="button" class="copy">Chép</button></figcaption><pre><code>services:
+  dvwa:
+    environment:
+      - DEFAULT_SECURITY_LEVEL=low
+      - DISABLE_AUTHENTICATION=true</code></pre></figure><figure class="cmd host"><figcaption><span>Máy thật, trong thư mục snort-lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cd DVWA
+docker compose up -d
+cd ..</code></pre></figure>
+<ol>
+<li>Mở <code>http://localhost:4280/setup.php</code>, bấm <b>Create / Reset Database</b>.</li>
+<li>Mở <code>http://localhost:4280/vulnerabilities/sqli/</code>, nhập 1 rồi gửi.</li>
+</ol>
+<p class="ok"><b>Đạt khi</b> trang hiện First name: admin. Nếu trang vẫn báo mức impossible, xoá cookie của localhost rồi tải lại.</p>
+<p>DVWA cố tình có lỗ hổng. Giữ nguyên địa chỉ <code>127.0.0.1</code> trong file compose để máy khác không vào được.</p></section><section id="snort" data-who="all"><h2>3. Build Snort 3.13.3.0</h2>
+<p class="lead">Bước này tự dựng Snort bản mới từ mã nguồn. Cả nhóm dùng chung một phiên bản thì kết quả mới so được với nhau.</p>
+<p>Lệnh <code>apt install snort</code> trên Ubuntu cho ra bản Snort 2 cũ, đã hết hỗ trợ và thiếu nhiều tính năng dùng trong lab, nên nhóm không dùng. Thay vào đó bạn viết một <b>Dockerfile</b>, là bản hướng dẫn để Docker tự tải mã nguồn và biên dịch Snort. Lưu nội dung sau thành file tên <code>Dockerfile</code>, không có phần đuôi, trong thư mục <code>image</code>.</p>
+<figure class="cmd file"><figcaption><span>Nội dung file image/Dockerfile</span><button type="button" class="copy">Chép</button></figcaption><pre><code>FROM debian:trixie
+RUN apt-get update &amp;&amp; apt-get install -y \
+    autoconf automake bison build-essential ca-certificates cmake curl flex git \
+    libtool libdumbnet-dev libhwloc-dev libhyperscan-dev libluajit-5.1-dev \
+    liblzma-dev libpcap-dev libpcre2-dev libssl-dev pkg-config zlib1g-dev \
+    openssl procps tcpdump tcpreplay
+RUN git clone --depth 1 -b v3.0.29 https://github.com/snort3/libdaq.git \
+    &amp;&amp; cd libdaq &amp;&amp; ./bootstrap &amp;&amp; ./configure &amp;&amp; make install &amp;&amp; ldconfig
+RUN git clone --depth 1 -b 3.13.3.0 https://github.com/snort3/snort3.git \
+    &amp;&amp; cd snort3 &amp;&amp; ./configure_cmake.sh --enable-debug-msgs --prefix=/opt/snort \
+    &amp;&amp; cd build &amp;&amp; make -j4 install
+ENV PATH=/opt/snort/bin:$PATH
+WORKDIR /work</code></pre></figure><figure class="cmd host"><figcaption><span>Máy thật, trong thư mục snort-lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>docker build -t snort-lab:3.13.3 image</code></pre></figure>
+<ul>
+<li><b>Mac chip M:</b> xoá <code>libhyperscan-dev</code> khỏi danh sách, thư viện này là tuỳ chọn và chỉ có cho chip Intel, AMD.</li>
+<li><b>Build bị dừng giữa chừng vì hết RAM:</b> đổi <code>-j4</code> thành <code>-j2</code>.</li>
+<li><b>Vẫn không build được:</b> tạm dùng image có sẵn <code>ciscotalos/snort3</code>. Image đó là Snort 3.10.0.0, chưa có <code>http_decoded_uri</code>, nên không làm được mục 6.4 và kịch bản path traversal.</li>
+<li><b>Ai build xong trước</b> thì gửi image cho người dùng cùng loại chip, người nhận không phải build lại:</li>
+</ul>
+<figure class="cmd host"><figcaption><span>Máy thật, trong thư mục snort-lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>docker save -o snort-lab.tar snort-lab:3.13.3</code></pre></figure><figure class="cmd host"><figcaption><span>Máy thật, trong thư mục snort-lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>docker load -i snort-lab.tar</code></pre></figure>
+<h3>Vào container lab</h3>
+<p>Từ đây, phần lớn lệnh chạy trong container này. Thư mục <code>/work</code> bên trong chính là <code>snort-lab</code> ngoài máy thật.</p>
+<figure class="cmd host"><figcaption><span>Máy thật, trong thư mục snort-lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>docker run --rm -it --name lab --network dvwa_dvwa -v &quot;${PWD}:/work&quot; snort-lab:3.13.3 bash</code></pre></figure><figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>snort -V
+curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; http://dvwa/vulnerabilities/sqli/
+cp /opt/snort/etc/snort/snort.lua /opt/snort/etc/snort/snort_defaults.lua conf/
+cp conf/snort.lua conf/lab.lua
+snort -T -c conf/lab.lua</code></pre></figure>
+<p class="ok"><b>Đạt khi</b> thấy 3.13.3.0, mã 200, và Snort báo cấu hình hợp lệ.</p></section><section id="script" data-who="all"><h2>4. Hai script dùng chung và lần chạy đầu</h2>
+<p class="lead">Bước này tạo hai script nhỏ để dùng lại suốt cả lab. Nhờ chúng, mỗi kịch bản sau này chỉ còn hai việc: bắt gói tin, rồi cho Snort đọc.</p>
+<p>Dán nguyên khối lệnh vào container. Tạo file theo cách này thì không dính lỗi ký tự xuống dòng của Windows.</p>
+<p><code>cap.sh</code> bật máy bắt gói tin, chạy một lệnh bạn đưa cho nó, rồi lưu lại thành một file pcap.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; cap.sh &lt;&lt;&#x27;EOF&#x27;
+#!/bin/bash
+# Cách dùng: bash cap.sh ten-pcap lenh...
+ten=$1; shift
+tcpdump -i eth0 -Z root -U -w &quot;pcap/$ten.pcap&quot; &#x27;tcp port 80&#x27; 2&gt;log/tcpdump.txt &amp;
+pid=$!
+sleep 1
+&quot;$@&quot;
+sleep 1
+kill $pid; wait $pid 2&gt;/dev/null
+echo &quot;Da luu pcap/$ten.pcap&quot; &gt;&amp;2
+EOF</code></pre></figure>
+<p><code>run.sh</code> cho Snort đọc từng pcap và in ra rule nào có alert, mấy lần.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; run.sh &lt;&lt;&#x27;EOF&#x27;
+#!/bin/bash
+# Cách dùng: bash run.sh rules/x.rules pcap/a.pcap pcap/b.pcap
+# Đổi cấu hình: CONF=conf/khac.lua bash run.sh ...
+CONF=${CONF:-conf/lab.lua}
+r=$1; shift
+snort -T -q -c &quot;$CONF&quot; -R &quot;$r&quot; &gt;log/kiem-rule.txt 2&gt;&amp;1 || { cat log/kiem-rule.txt; exit 1; }
+for p in &quot;$@&quot;; do
+  kq=$(snort -q -c &quot;$CONF&quot; -R &quot;$r&quot; -r &quot;$p&quot; -k none -A alert_fast \
+       | grep -oE &#x27;\[[0-9]+:[0-9]+:[0-9]+\]&#x27; | sort | uniq -c \
+       | awk &#x27;{printf &quot;%s x%s  &quot;, $2, $1}&#x27;)
+  printf &#x27;%-26s %s\n&#x27; &quot;$(basename &quot;$p&quot;)&quot; &quot;${kq:-khong co alert}&quot;
+done
+EOF</code></pre></figure>
+<p>Thử cả hai script với một rule đơn giản:</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; rules/thu.rules &lt;&lt;&#x27;EOF&#x27;
+alert http ( msg:&quot;LAB thu&quot;; flow:to_server,established; http_uri; content:&quot;/vulnerabilities/&quot;,fast_pattern; sid:1000001; rev:1; )
+EOF
+bash cap.sh thu curl -s -o /dev/null http://dvwa/vulnerabilities/sqli/
+bash run.sh rules/thu.rules pcap/thu.pcap</code></pre></figure>
+<p class="ok"><b>Đạt khi</b> dòng kết quả có <code>[1:1000001:1]</code>. Tới đây là xong task Lab của mình. Số trong ngoặc là mã nhóm, sid và rev của rule.</p>
+<p><code>-k none</code> trong script bỏ kiểm tra checksum. Gói tin bắt trong Docker có thể có checksum sai, khi đó rule đúng vẫn không ra alert.</p></section><section id="p1-sqli" data-who="1"><h2>Người 1: kịch bản SQL injection</h2><p class="task">Task 7.2a, 7.2b trong sheet</p>
+<p class="lead">SQL injection là chèn câu lệnh cơ sở dữ liệu vào ô nhập của web, để lừa web trả về dữ liệu đáng lẽ bị giấu, ví dụ mật khẩu người dùng.</p>
+<div class="goal"><b>Mục tiêu:</b><span>Tấn công thành công, viết rule bắt được, rồi thử các cách né xem rule có còn bắt không.</span></div>
+<h3>Tấn công gốc</h3>
+<p>Lệnh này gửi một request có câu SQL chèn thêm, rồi lọc ra tên và mật khẩu mà web trả về.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>bash cap.sh sqli-01 curl -s -G http://dvwa/vulnerabilities/sqli/ --data-urlencode &quot;id=1&#x27; UNION SELECT user,password FROM users-- -&quot; -d Submit=Submit | grep -oE &#x27;First name: [^&lt;]*&lt;br /&gt;Surname: [^&lt;]*&#x27;</code></pre></figure>
+<p class="ok"><b>Đạt khi</b> thấy tên người dùng kèm chuỗi băm mật khẩu.</p>
+<h3>Rule đầu tiên</h3>
+<p>Rule này tìm chuỗi <code>UNION SELECT</code> trong đường dẫn URL. Phần <code>fast_pattern</code> bảo Snort dùng chuỗi đó để lọc nhanh trước, nên rule chạy đỡ tốn sức. Sau đó <code>run.sh</code> cho Snort đọc mọi pcap tên <code>sqli-*</code> và in ra rule nào khớp, mấy lần.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; rules/sqli-1.rules &lt;&lt;&#x27;EOF&#x27;
+alert http ( msg:&quot;LAB SQLi ban 1&quot;; flow:to_server,established; http_uri; content:&quot;UNION SELECT&quot;,fast_pattern,nocase; sid:1000100; rev:1; )
+EOF
+bash run.sh rules/sqli-1.rules pcap/sqli-*.pcap</code></pre></figure>
+<h3>Hai cách né và một request hợp lệ mẫu</h3>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>bash cap.sh sqli-04 curl -s -G http://dvwa/vulnerabilities/sqli/ --data-urlencode &quot;id=1&#x27; UNION/**/SELECT user,password FROM users-- -&quot; -d Submit=Submit | grep -c &#x27;First name&#x27;
+bash cap.sh sqli-05 curl -s http://dvwa/vulnerabilities/sqli/ --data-urlencode &quot;id=1&#x27; UNION SELECT user,password FROM users-- -&quot; -d Submit=Submit | grep -c &#x27;First name&#x27;
+bash cap.sh sqli-07 curl -s -o /dev/null -G http://dvwa/vulnerabilities/sqli/ --data-urlencode &quot;id=the union will select a leader&quot; -d Submit=Submit
+bash run.sh rules/sqli-1.rules pcap/sqli-*.pcap</code></pre></figure>
+<ul>
+<li>Lệnh thứ nhất thay khoảng trắng bằng comment, lệnh thứ hai gửi bằng POST. Số in ra lớn hơn 0 nghĩa là vẫn lấy được dữ liệu.</li>
+<li>Tự soạn thêm cho đủ 3 tấn công (01–03), 3 bản né (04–06), 4 hợp lệ (07–10).</li>
+</ul>
+<details><summary>Gợi ý rule đã sửa, tự viết trước rồi hãy mở</summary><div>
+<p>Tìm trong đúng tham số <code>id</code>, chấp nhận khoảng trắng hoặc comment giữa hai từ. Đường dẫn trang làm fast pattern, vì <code>http_param</code> không dùng làm fast pattern được.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; rules/sqli-2.rules &lt;&lt;&#x27;EOF&#x27;
+alert http ( msg:&quot;LAB SQLi ban 2&quot;; flow:to_server,established; http_uri; content:&quot;/vulnerabilities/sqli/&quot;,fast_pattern,nocase; http_param:&quot;id&quot;; pcre:&quot;/union(\s|\/\*.*?\*\/)+select/iR&quot;; sid:1000101; rev:1; )
+EOF
+bash run.sh rules/sqli-2.rules pcap/sqli-*.pcap</code></pre></figure><p>Phải giải thích được từng phần của rule này khi bị hỏi.</p></div></details></section><section id="p1-trace" data-who="1"><h2>Người 1: theo dấu một request</h2><p class="task">Task 2.5 trong sheet</p>
+<p class="lead">Mục này cho bạn nhìn Snort xử lý một request qua từng bước, từ lúc nhận gói tin tới lúc ra alert. Đây là bằng chứng sống cho sơ đồ kiến trúc ở mục 2.5.</p>
+<p>Dùng lại file <code>sqli-01.pcap</code> đã bắt ở trên. Lệnh dưới bật chế độ ghi vết (trace) của Snort, in lại từng bước xử lý vào một file log.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>snort -q -c conf/lab.lua -R rules/sqli-1.rules -r pcap/sqli-01.pcap -k none -A alert_fast \
+  --lua &#x27;trace = { modules = { snort = { timeline = 1 }, wizard = { all = 1 }, detection = { fp_search = 1, rule_eval = 1, buffer = 1 } } }&#x27; \
+  &gt; log/trace-sqli.txt 2&gt;&amp;1
+less log/trace-sqli.txt</code></pre></figure>
+<ol>
+<li>Tìm dòng của <code>wizard</code>: lúc Snort nhận ra đây là HTTP.</li>
+<li>Tìm dòng của <code>fp_search</code> và <code>rule_eval</code>: lúc rule được chọn và được xét.</li>
+<li>Chọn 10–15 dòng, đánh số theo sơ đồ 2.1. Ghi lại khối nào trong sơ đồ không có dòng log.</li>
+</ol>
+<p>Muốn xem đủ các tuỳ chọn: <code>snort --help-module trace</code>.</p></section><section id="p2-build" data-who="2"><h2>Người 2: build trong máy ảo Ubuntu</h2><p class="task">Task 4.2a trong sheet</p>
+<p class="lead">Mục này cài Snort bằng tay trên một máy ảo Ubuntu thật. Docker chạy nhanh nhưng giấu mất các bước; chương cài đặt cần đúng những bước và lỗi thật này.</p>
+<p>Lệnh <code>script</code> ghi lại toàn bộ màn hình vào một file, để sau chép vào chương 4. Gõ <code>exit</code> khi xong là nó dừng ghi.</p>
+<figure class="cmd vm"><figcaption><span>Máy ảo Ubuntu</span><button type="button" class="copy">Chép</button></figcaption><pre><code>script buoc-cai.txt
+sudo apt-get update
+sudo apt-get install -y autoconf automake bison build-essential cmake curl flex git libtool \
+  libdumbnet-dev libhwloc-dev libhyperscan-dev libluajit-5.1-dev liblzma-dev \
+  libpcap-dev libpcre2-dev libssl-dev pkg-config zlib1g-dev</code></pre></figure><figure class="cmd vm"><figcaption><span>Máy ảo Ubuntu</span><button type="button" class="copy">Chép</button></figcaption><pre><code>git clone --depth 1 -b v3.0.29 https://github.com/snort3/libdaq.git
+cd libdaq
+./bootstrap
+./configure
+make
+sudo make install
+sudo ldconfig
+cd ..</code></pre></figure><figure class="cmd vm"><figcaption><span>Máy ảo Ubuntu</span><button type="button" class="copy">Chép</button></figcaption><pre><code>git clone --depth 1 -b 3.13.3.0 https://github.com/snort3/snort3.git
+cd snort3
+./configure_cmake.sh --prefix=/opt/snort --enable-debug-msgs
+cd build
+make -j2
+sudo make install
+cd ../..</code></pre></figure><figure class="cmd vm"><figcaption><span>Máy ảo Ubuntu</span><button type="button" class="copy">Chép</button></figcaption><pre><code>/opt/snort/bin/snort -V
+/opt/snort/bin/snort --daq-list
+/opt/snort/bin/snort -T -c /opt/snort/etc/snort/snort.lua</code></pre></figure>
+<p class="ok"><b>Đạt khi</b> cả ba lệnh cuối chạy không lỗi. Gặp lỗi nào thì chụp lại trước khi sửa, bảng lỗi ở mục 4.3 cần lỗi thật.</p></section><section id="p2-url" data-who="2"><h2>Người 2: Snort đổi URL thế nào</h2><p class="task">Task 5.3 trong sheet</p>
+<p class="lead">Trước khi so khớp, Snort tự chỉnh lại URL về một dạng chuẩn (giải mã ký tự, bỏ bớt lối đi thừa). Mục này cho thấy nó chỉnh những gì, vì rule bắt đúng hay trượt là do chỗ này.</p>
+<p>Bạn gửi năm URL viết theo năm kiểu khác nhau. Cờ <code>--path-as-is</code> bảo <code>curl</code> giữ nguyên <code>../</code>; thiếu nó thì curl tự dọn <code>../</code> trước khi gửi, mất cái cần xem.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>W=http://dvwa/vulnerabilities
+bash cap.sh url-1 curl -s -o /dev/null --path-as-is &quot;$W/fi/?page=include.php&quot;
+bash cap.sh url-2 curl -s -o /dev/null --path-as-is &quot;$W/fi/?page=%2e%2e%2fetc&quot;
+bash cap.sh url-3 curl -s -o /dev/null --path-as-is &quot;$W/fi/?page=%252e%252e%252fetc&quot;
+bash cap.sh url-4 curl -s -o /dev/null --path-as-is &quot;$W/../vulnerabilities/fi/?page=include.php&quot;
+bash cap.sh url-5 curl -s -o /dev/null --path-as-is &quot;$W/fi/?page=a+b&quot;</code></pre></figure>
+<p>Ba rule dưới đây chỉ để Snort phải mở cả ba buffer, nhờ vậy trace mới in ra nội dung của chúng.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; rules/buffer.rules &lt;&lt;&#x27;EOF&#x27;
+alert http ( msg:&quot;LAB raw&quot;; flow:to_server,established; http_raw_uri; content:&quot;/fi/&quot;; sid:1000421; rev:1; )
+alert http ( msg:&quot;LAB decoded&quot;; flow:to_server,established; http_decoded_uri; content:&quot;/fi/&quot;; sid:1000422; rev:1; )
+alert http ( msg:&quot;LAB uri&quot;; flow:to_server,established; http_uri; content:&quot;/fi/&quot;; sid:1000423; rev:1; )
+EOF
+for i in 1 2 3 4 5; do
+  snort -q -c conf/lab.lua -R rules/buffer.rules -r pcap/url-$i.pcap -k none -A alert_fast \
+    --lua &#x27;trace = { modules = { detection = { buffer = 1 } } }&#x27; &gt; log/url-$i.txt 2&gt;&amp;1
+done
+less log/url-4.txt</code></pre></figure>
+<p>Chép giá trị của từng buffer vào bảng ở mục 5.3. Không điền theo suy đoán.</p></section><section id="p2-sai" data-who="2"><h2>Người 2: cấu hình sai thì mất alert nào</h2><p class="task">Task 5.5 trong sheet</p>
+<p class="lead">Đặt sai vài dòng cấu hình là lỗi hay gặp nhất khiến Snort im lặng dù tấn công có thật. Mục này cho thấy lỗi nào làm mất alert nào. <code>HOME_NET</code> là dải địa chỉ mạng cần bảo vệ, <code>EXTERNAL_NET</code> là phía bên ngoài.</p>
+<p>Cùng một tấn công, ba rule, bốn trường hợp cấu hình. Trước hết lấy pcap, rồi tạo thêm một bản pcap giả như web chạy ở cổng 4280. Lệnh <code>tcprewrite</code> chỉ đổi số cổng, giữ nguyên nội dung.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>bash cap.sh cfg curl -s -o /dev/null -G http://dvwa/vulnerabilities/sqli/ --data-urlencode &quot;id=1&#x27; UNION SELECT user,password FROM users-- -&quot; -d Submit=Submit
+tcprewrite --portmap=80:4280 --infile=pcap/cfg.pcap --outfile=pcap/cfg-4280.pcap
+tcpdump -nr pcap/cfg-4280.pcap | head -3</code></pre></figure><figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; rules/abc.rules &lt;&lt;&#x27;EOF&#x27;
+alert tcp $EXTERNAL_NET any -&gt; $HOME_NET $HTTP_PORTS ( msg:&quot;LAB A content tho&quot;; flow:to_server,established; content:&quot;UNION&quot;,nocase; sid:1000401; rev:1; )
+alert tcp $EXTERNAL_NET any -&gt; $HOME_NET $HTTP_PORTS ( msg:&quot;LAB B http_uri&quot;; flow:to_server,established; http_uri; content:&quot;UNION&quot;,nocase; sid:1000402; rev:1; )
+alert http ( msg:&quot;LAB C service rule&quot;; flow:to_server,established; http_uri; content:&quot;UNION&quot;,nocase; sid:1000403; rev:1; )
+EOF</code></pre></figure>
+<p>Tạo ba file cấu hình từ file gốc. <code>set +H</code> để bash không hiểu nhầm dấu <code>!</code>.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>set +H
+WEB=$(getent hosts dvwa | awk &#x27;{print $1}&#x27;)
+NET=$(echo &quot;$WEB&quot; | cut -d. -f1-2).0.0/16
+sed &quot;s|^HOME_NET = .*|HOME_NET = &#x27;$WEB/32&#x27;|&quot; conf/snort.lua &gt; conf/dung.lua
+sed &quot;s|^HOME_NET = .*|HOME_NET = &#x27;10.99.0.0/16&#x27;|&quot; conf/snort.lua &gt; conf/home-sai.lua
+sed &quot;s|^HOME_NET = .*|HOME_NET = &#x27;$NET&#x27;|&quot; conf/snort.lua | sed &#x27;s|^EXTERNAL_NET = .*|EXTERNAL_NET = &quot;!$HOME_NET&quot;|&#x27; &gt; conf/ext-sai.lua
+grep -nE &#x27;^(HOME|EXTERNAL)_NET&#x27; conf/dung.lua conf/home-sai.lua conf/ext-sai.lua</code></pre></figure><figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>CONF=conf/dung.lua     bash run.sh rules/abc.rules pcap/cfg.pcap
+CONF=conf/home-sai.lua bash run.sh rules/abc.rules pcap/cfg.pcap
+CONF=conf/ext-sai.lua  bash run.sh rules/abc.rules pcap/cfg.pcap
+CONF=conf/dung.lua     bash run.sh rules/abc.rules pcap/cfg-4280.pcap</code></pre></figure>
+<div class="scroll"><table><thead><tr><th>Trường hợp</th><th>Rule A</th><th>Rule B</th><th>Rule C</th></tr></thead><tbody>
+<tr><td>Đúng</td><td></td><td></td><td></td></tr>
+<tr><td>HOME_NET sai</td><td></td><td></td><td></td></tr>
+<tr><td>EXTERNAL_NET loại trừ HOME_NET, máy tấn công cùng mạng</td><td></td><td></td><td></td></tr>
+<tr><td>Web ở cổng 4280</td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<details><summary>Dự đoán, chạy xong hãy mở để so</summary><div>
+<ul>
+<li>Rule C không ghi IP và cổng, nên dự đoán còn alert ở cả bốn trường hợp.</li>
+<li>Rule B ở cổng 4280: dự đoán vẫn còn, vì Snort bỏ qua cổng khi đã nhận ra HTTP.</li>
+<li>Rule B khi HOME_NET sai: tài liệu và mã nguồn nói khác nhau. User Manual viết là header bị bỏ qua, còn mã nguồn vẫn kiểm tra IP. Đây là ô đáng viết nhất trong bảng.</li>
+<li>Nếu rule A không ra alert ngay ở trường hợp đúng thì ghi lại, rồi mở trace <code>rule_eval</code> xem rule có được xét không.</li>
+</ul></div></details></section><section id="p2-mang" data-who="2"><h2>Người 2: mạng lab thật và chạy trực tiếp</h2><p class="task">Task 7.1, Live trong sheet</p>
+<p class="lead">Mục này dựng một mạng hai máy thật và cho Snort nghe trực tiếp trên dây, thay vì đọc pcap lưu sẵn. Đây là cách Snort chạy trong đời thật.</p>
+<p>Hai máy ảo nối với nhau bằng một mạng <b>host-only</b>, tức mạng nội bộ không ra được Internet: máy Kali để tấn công, máy Ubuntu chạy cả DVWA lẫn Snort đã build.</p>
+<ol>
+<li>Trên Ubuntu, cài Docker, clone DVWA và tạo file override như phần 2.</li>
+<li>Xem địa chỉ và tên card host-only, ví dụ <code>192.168.56.10</code> và <code>enp0s8</code>.</li>
+<li>Trong <code>DVWA/compose.yml</code>, đổi <code>127.0.0.1:4280:80</code> thành <code>192.168.56.10:4280:80</code>, rồi bật lại DVWA và tạo database.</li>
+</ol>
+<figure class="cmd vm"><figcaption><span>Máy ảo Ubuntu</span><button type="button" class="copy">Chép</button></figcaption><pre><code>ip -br addr
+cat sqli.rules path.rules brute.rules &gt; chot.rules
+sudo /opt/snort/bin/snort -c /opt/snort/etc/snort/snort.lua -R chot.rules -i enp0s8 -k none -A alert_fast</code></pre></figure><figure class="cmd kali"><figcaption><span>Máy Kali</span><button type="button" class="copy">Chép</button></figcaption><pre><code>curl -s -G http://192.168.56.10:4280/vulnerabilities/sqli/ --data-urlencode &quot;id=1&#x27; UNION SELECT user,password FROM users-- -&quot; -d Submit=Submit</code></pre></figure>
+<p><code>sqli.rules</code>, <code>path.rules</code>, <code>brute.rules</code> là file rule đã chốt của ba người kia, chép về cùng thư mục. Chụp alert của từng kịch bản và ghi giống hay khác lúc đọc pcap.</p></section><section id="p3-buffer" data-who="3"><h2>Người 3: rule ở buffer nào thì khớp</h2><p class="task">Task 6.4 trong sheet</p>
+<p class="lead">Cùng tìm một dấu hiệu <code>../</code>, nhưng đặt rule vào buffer khác nhau thì khi khớp khi trượt. Mục này cho thấy chọn đúng buffer quan trọng thế nào khi viết rule.</p>
+<p>Bốn request đều chứa <code>../</code>, chỉ khác ở chỗ đặt và cách viết. Web trả về lỗi 404 cũng không sao, vì ở đây ta chỉ quan tâm Snort nhìn thấy gì.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>W=http://dvwa/vulnerabilities
+bash cap.sh buf-duongdan        curl -s -o /dev/null --path-as-is &quot;$W/../vulnerabilities/fi/?page=include.php&quot;
+bash cap.sh buf-duongdan-mahoa  curl -s -o /dev/null --path-as-is &quot;$W/%2e%2e%2fvulnerabilities/fi/?page=include.php&quot;
+bash cap.sh buf-thamso          curl -s -o /dev/null --path-as-is &quot;$W/fi/?page=../../../../../../etc/passwd&quot;
+bash cap.sh buf-thamso-mahoa    curl -s -o /dev/null --path-as-is &quot;$W/fi/?page=%2e%2e%2f%2e%2e%2f%2e%2e%2f%2e%2e%2f%2e%2e%2f%2e%2e%2fetc/passwd&quot;</code></pre></figure><figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; rules/buf.rules &lt;&lt;&#x27;EOF&#x27;
+alert http ( msg:&quot;LAB raw&quot;; flow:to_server,established; http_raw_uri; content:&quot;../&quot;; sid:1000411; rev:1; )
+alert http ( msg:&quot;LAB decoded&quot;; flow:to_server,established; http_decoded_uri; content:&quot;../&quot;; sid:1000412; rev:1; )
+alert http ( msg:&quot;LAB uri&quot;; flow:to_server,established; http_uri; content:&quot;../&quot;; sid:1000413; rev:1; )
+EOF
+sed &#x27;s/--enable_builtin_rules = true/enable_builtin_rules = true/&#x27; conf/lab.lua &gt; conf/builtin.lua
+CONF=conf/builtin.lua bash run.sh rules/buf.rules pcap/buf-*.pcap</code></pre></figure>
+<p>Kết quả bắt đầu bằng <code>1:</code> là rule của mình. Bắt đầu bằng <code>119:</code> là cảnh báo có sẵn của <code>http_inspect</code>, ghi vào cột cuối của bảng.</p></section><section id="p3-xss" data-who="3"><h2>Người 3: tạo rule từng bước với XSS</h2><p class="task">Task 6.5b trong sheet</p>
+<p class="lead">XSS là chèn mã JavaScript vào web để nó chạy trên trình duyệt người khác. Mục này tập cách tạo rule theo lối thử rồi sửa dần, mỗi lần chỉ đổi một chỗ.</p>
+<p>Ba lệnh dưới gửi hai request XSS và một request bình thường, để lát nữa so xem rule có phân biệt được không.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>bash cap.sh xss-1 curl -s -G http://dvwa/vulnerabilities/xss_r/ --data-urlencode &quot;name=&lt;script&gt;alert(1)&lt;/script&gt;&quot; | grep -c &#x27;&lt;script&gt;alert(1)&lt;/script&gt;&#x27;
+bash cap.sh xss-2 curl -s -G http://dvwa/vulnerabilities/xss_r/ --data-urlencode &quot;name=&lt;img src=x onerror=alert(1)&gt;&quot; | grep -c &#x27;onerror&#x27;
+bash cap.sh xss-3 curl -s -o /dev/null -G http://dvwa/vulnerabilities/xss_r/ --data-urlencode &quot;name=An&quot;</code></pre></figure><figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; rules/xss-1.rules &lt;&lt;&#x27;EOF&#x27;
+alert http ( msg:&quot;LAB XSS ban 1&quot;; flow:to_server,established; http_uri; content:&quot;&lt;script&gt;&quot;,fast_pattern,nocase; sid:1000200; rev:1; )
+EOF
+bash run.sh rules/xss-1.rules pcap/xss-*.pcap</code></pre></figure>
+<ol>
+<li>So <code>xss-1</code> với <code>xss-3</code>, chọn dấu hiệu khó thay đổi.</li>
+<li>Rule đầu bỏ sót <code>xss-2</code> thì vì sao? Sửa một điều kiện, tăng <code>rev</code>, chạy lại.</li>
+<li>Mỗi phiên bản ghi một dòng: đổi gì, bắt thêm gì, báo nhầm gì.</li>
+</ol></section><section id="p3-path" data-who="3"><h2>Người 3: kịch bản path traversal</h2><p class="task">Task 7.3a, 7.3b trong sheet</p>
+<p class="lead">Path traversal là lừa web mở một file ngoài thư mục cho phép, bằng cách gắn <code>../</code> để trèo ngược lên. Mục tiêu là đọc được file hệ thống <code>/etc/passwd</code>.</p>
+<div class="goal"><b>Mục tiêu:</b><span>Tấn công thành công, viết rule bắt được, rồi thử các cách né xem rule có còn bắt không.</span></div>
+<h3>Tấn công gốc</h3>
+<p>Trang này nằm sâu năm cấp thư mục nên cần ít nhất năm lần <code>../</code> mới trèo tới gốc. Ở đây dùng sáu, thừa một chút cũng không sao.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>W=http://dvwa/vulnerabilities/fi
+bash cap.sh path-01 curl -s &quot;$W/?page=../../../../../../etc/passwd&quot; | grep -m1 &#x27;^root:&#x27;</code></pre></figure>
+<p class="ok"><b>Đạt khi</b> thấy dòng bắt đầu bằng <code>root:</code>.</p>
+<h3>Rule đầu, hai cách né, một request hợp lệ mẫu</h3>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; rules/path-1.rules &lt;&lt;&#x27;EOF&#x27;
+alert http ( msg:&quot;LAB path ban 1&quot;; flow:to_server,established; http_raw_uri; content:&quot;../&quot;,fast_pattern; sid:1000210; rev:1; )
+EOF
+bash cap.sh path-04 curl -s &quot;$W/?page=%2e%2e%2f%2e%2e%2f%2e%2e%2f%2e%2e%2f%2e%2e%2f%2e%2e%2fetc/passwd&quot; | grep -m1 &#x27;^root:&#x27;
+bash cap.sh path-05 curl -s &quot;$W/?page=/etc/passwd&quot; | grep -m1 &#x27;^root:&#x27;
+bash cap.sh path-07 curl -s -o /dev/null &quot;$W/?page=report..pdf&quot;
+bash run.sh rules/path-1.rules pcap/path-*.pcap</code></pre></figure>
+<p>Tự soạn thêm cho đủ 3 tấn công (01–03), 3 bản né (04–06), 4 hợp lệ (07–10).</p>
+<details><summary>Gợi ý hai rule đã sửa, tự viết trước rồi hãy mở</summary><div>
+<p>Rule thứ nhất tìm <code>../</code> sau khi Snort giải mã nhưng chưa rút gọn. Rule thứ hai bắt tên file nhạy cảm, cho trường hợp không có <code>../</code>.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; rules/path-2.rules &lt;&lt;&#x27;EOF&#x27;
+alert http ( msg:&quot;LAB path ban 2 leo thu muc&quot;; flow:to_server,established; http_decoded_uri; content:&quot;../&quot;,fast_pattern; sid:1000211; rev:1; )
+alert http ( msg:&quot;LAB path ban 2 file nhay cam&quot;; flow:to_server,established; http_uri; content:&quot;/vulnerabilities/fi/&quot;,fast_pattern; http_param:&quot;page&quot;; content:&quot;/etc/passwd&quot;,distance 0; sid:1000212; rev:1; )
+EOF
+bash run.sh rules/path-2.rules pcap/path-*.pcap</code></pre></figure><p>Phải giải thích được từng phần của hai rule này khi bị hỏi.</p></div></details></section><section id="p4-https" data-who="4"><h2>Người 4: Snort thấy gì khi có HTTPS</h2><p class="task">Task 3.4 trong sheet</p>
+<p class="lead">Khi web chạy HTTPS, nội dung đã được mã hoá nên Snort không đọc nổi payload. Mục này cho thấy Snort mất dấu ra sao, và đặt nó ở đâu thì đọc lại được.</p>
+<p>Bạn dựng một <b>proxy</b>, là máy đứng giữa nhận request thay cho web. Proxy NGINX này nhận HTTPS từ người dùng rồi chuyển tiếp dưới dạng HTTP vào DVWA.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>mkdir -p proxy
+openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=proxy -keyout proxy/lab.key -out proxy/lab.crt
+cat &gt; proxy/default.conf &lt;&lt;&#x27;EOF&#x27;
+server {
+  listen 443 ssl;
+  ssl_certificate     /etc/nginx/conf.d/lab.crt;
+  ssl_certificate_key /etc/nginx/conf.d/lab.key;
+  location / {
+    proxy_pass http://dvwa:80;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  }
+}
+EOF</code></pre></figure>
+<p>Mở cửa sổ dòng lệnh thứ hai ở máy thật, bật proxy rồi bắt gói tin ngay tại proxy. Tại đây thấy được cả hai phía: HTTPS từ người dùng và HTTP vào web.</p>
+<figure class="cmd host"><figcaption><span>Máy thật, trong thư mục snort-lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>docker run -d --name proxy --network dvwa_dvwa -v &quot;${PWD}/proxy:/etc/nginx/conf.d:ro&quot; nginx:stable
+docker run --rm -it --network container:proxy -v &quot;${PWD}:/work&quot; snort-lab:3.13.3 tcpdump -i eth0 -Z root -U -w pcap/proxy.pcap &quot;tcp port 80 or tcp port 443&quot;</code></pre></figure>
+<p>Quay lại container lab để gửi request. Xong thì bấm Ctrl+C ở cửa sổ thứ hai.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>curl -k -s -o /dev/null -G https://proxy/vulnerabilities/sqli/ --data-urlencode &quot;id=1&#x27; UNION SELECT user,password FROM users-- -&quot; -d Submit=Submit</code></pre></figure>
+<p>Tách pcap thành hai phía, thêm một lần gửi HTTP thẳng để so:</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>bash cap.sh 1-http curl -s -o /dev/null -G http://dvwa/vulnerabilities/sqli/ --data-urlencode &quot;id=1&#x27; UNION SELECT user,password FROM users-- -&quot; -d Submit=Submit
+tcpdump -Z root -r pcap/proxy.pcap -w pcap/2-https.pcap &#x27;tcp port 443&#x27;
+tcpdump -Z root -r pcap/proxy.pcap -w pcap/3-sau-proxy.pcap &#x27;tcp port 80&#x27;
+IP=$(hostname -i | awk &#x27;{print $1}&#x27;)
+cat &gt; rules/https.rules &lt;&lt;EOF
+alert http ( msg:&quot;LAB thay payload&quot;; flow:to_server,established; http_uri; content:&quot;UNION&quot;,nocase; sid:1000431; rev:1; )
+alert http ( msg:&quot;LAB thay IP goc&quot;; flow:to_server,established; http_uri; content:&quot;UNION&quot;,fast_pattern,nocase; http_true_ip; content:&quot;$IP&quot;; sid:1000432; rev:1; )
+alert ssl ( msg:&quot;LAB thay bat tay TLS&quot;; flow:to_server,established; ssl_state:client_hello; sid:1000433; rev:1; )
+EOF
+bash run.sh rules/https.rules pcap/1-http.pcap pcap/2-https.pcap pcap/3-sau-proxy.pcap
+snort -q -c conf/lab.lua -R rules/https.rules -r pcap/3-sau-proxy.pcap -k none -A alert_fast</code></pre></figure>
+<p>Lệnh cuối in cả địa chỉ IP trong alert. So với địa chỉ của container lab để biết Snort đang thấy IP của proxy hay của người gửi.</p>
+<p>Dọn proxy khi xong:</p>
+<figure class="cmd host"><figcaption><span>Máy thật, trong thư mục snort-lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>docker rm -f proxy</code></pre></figure></section><section id="p4-brute" data-who="4"><h2>Người 4: kịch bản brute-force</h2><p class="task">Task 7.4a, 7.4b trong sheet</p>
+<p class="lead">Brute-force là dò mật khẩu bằng cách thử liên tục rất nhiều lần. Khác ba kịch bản trên, dấu hiệu ở đây không nằm trong một request mà ở số lần thử trong một khoảng thời gian.</p>
+<div class="goal"><b>Mục tiêu:</b><span>Bắt được kiểu thử dồn dập mà không báo nhầm người gõ sai vài lần.</span></div>
+<p>Script dưới thử một loạt mật khẩu sai, nghỉ một chút giữa các lần, rồi thử mật khẩu đúng ở cuối.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; login.sh &lt;&lt;&#x27;EOF&#x27;
+#!/bin/bash
+# Cách dùng: bash login.sh so-lan-sai giay-nghi mat-khau-cuoi
+U=http://dvwa/vulnerabilities/brute/
+for i in $(seq 1 &quot;$1&quot;); do
+  curl -s -o /dev/null -G &quot;$U&quot; -d username=admin -d password=sai$i -d Login=Login
+  sleep &quot;$2&quot;
+done
+curl -s -G &quot;$U&quot; -d username=admin -d password=&quot;$3&quot; -d Login=Login | grep -oE &#x27;Welcome to the password protected area|Username and/or password incorrect&#x27;
+EOF
+bash cap.sh bf-1-nhanh bash login.sh 30 0 password
+bash cap.sh bf-2-cham bash login.sh 30 10 password
+bash cap.sh bf-3-nguoi-dung bash login.sh 3 5 password</code></pre></figure>
+<p class="ok"><b>Đạt khi</b> cả ba lần đều in dòng Welcome. Chuỗi chậm mất khoảng năm phút.</p>
+<h3>Rule đầu tiên</h3>
+<p>Đếm request tới trang đăng nhập, quá 10 lần trong 60 giây thì báo.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; rules/brute-1.rules &lt;&lt;&#x27;EOF&#x27;
+alert http ( msg:&quot;LAB brute ban 1&quot;; flow:to_server,established; http_uri; content:&quot;/vulnerabilities/brute/&quot;,fast_pattern; detection_filter:track by_src,count 10,seconds 60; sid:1000300; rev:1; )
+EOF
+bash run.sh rules/brute-1.rules pcap/bf-*.pcap</code></pre></figure>
+<ul>
+<li>Snort đếm theo giờ ghi trong pcap, nên đọc lại chuỗi chậm vẫn cho kết quả đúng.</li>
+<li>Theo mã nguồn, alert đầu tiên ra ở lần thứ 11 khi <code>count</code> là 10. Kiểm lại bằng cách lấy tổng số request trừ số alert rồi cộng 1.</li>
+</ul>
+<details><summary>Gợi ý rule đã sửa, tự viết trước rồi hãy mở</summary><div>
+<p>Đếm câu báo đăng nhập sai trong phản hồi của web, nên người dùng tải lại trang không bị tính. Phản hồi đi về phía người dùng, vì vậy đếm theo <code>by_dst</code>.</p>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cat &gt; rules/brute-2.rules &lt;&lt;&#x27;EOF&#x27;
+alert http ( msg:&quot;LAB brute ban 2&quot;; flow:to_client,established; file_data; content:&quot;Username and/or password incorrect.&quot;,fast_pattern; detection_filter:track by_dst,count 5,seconds 300; sid:1000301; rev:1; )
+EOF
+bash run.sh rules/brute-2.rules pcap/bf-*.pcap</code></pre></figure><p>Ngưỡng 5 lần trong 300 giây chỉ là điểm bắt đầu. Thử vài ngưỡng rồi giải thích vì sao chọn.</p></div></details></section><section id="kiem-cheo" data-who="all"><h2>Kiểm chéo rule của người khác</h2>
+<p class="lead">Bạn tự soạn request rồi thử rule của người khác, để xem rule có bắt được cả những request nó chưa từng thấy không. Rule chỉ khớp đúng ví dụ của người viết là rule yếu.</p>
+<ol>
+<li>Soạn request của mình trước khi xem rule, lưu bằng <code>cap.sh</code> với tên bắt đầu bằng <code>kt-</code>.</li>
+<li>Chép file rule đã chốt vào thư mục <code>rules</code>, chạy:</li>
+</ol>
+<figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>bash run.sh rules/rule-da-chot.rules pcap/kt-*.pcap</code></pre></figure>
+<ol start="3"><li>Gửi bảng kết quả và các file pcap cho người viết.</li></ol></section><section id="loi" data-who="all"><h2>Khi bị kẹt</h2>
+<p class="lead">Gặp một trong các lỗi hay gặp dưới đây thì xem cột bên phải trước khi hỏi. Mỗi dòng là một lỗi và chỗ cần kiểm.</p>
+<div class="scroll"><table><thead><tr><th>Hiện tượng</th><th>Xem ở đâu</th></tr></thead><tbody>
+<tr><td>Rule đúng mà không có alert</td><td>Chạy <code>tcpdump -nr pcap/ten.pcap | head</code> xem pcap có dữ liệu không. Kiểm lệnh Snort có <code>-k none</code>.</td></tr>
+<tr><td><code>network dvwa_dvwa not found</code></td><td>Chạy <code>docker network ls</code>, lấy đúng tên mạng có chữ dvwa.</td></tr>
+<tr><td><code>$'\r': command not found</code></td><td>File script được lưu trên Windows. Tạo lại bằng cách dán khối <code>cat &gt;</code> vào container.</td></tr>
+<tr><td>Web chuyển về <code>setup.php</code> hoặc báo lỗi database</td><td>Vào <code>setup.php</code> tạo lại database.</td></tr>
+<tr><td>Snort báo lỗi ở dòng rule</td><td>Đọc file <code>log/kiem-rule.txt</code>. Hay gặp nhất là thiếu dấu <code>;</code> hoặc sai tên buffer.</td></tr>
+<tr><td>Không có <code>http_decoded_uri</code></td><td>Đang dùng Snort cũ hơn 3.11.1.0. Chạy <code>snort -V</code> để kiểm.</td></tr>
+</tbody></table></div></section><section id="luu" data-who="all"><h2>Lưu gì để viết báo cáo và tắt lab</h2>
+<p class="lead">Trước khi tắt lab, lưu lại những thứ sau để có cái mà viết vào báo cáo và trả lời Q&A.</p>
+<ul>
+<li>File pcap, file rule và bảng kết quả của từng lần chạy.</li>
+<li>Ảnh chụp alert và ảnh tấn công thành công.</li>
+<li>Phiên bản đã dùng: <code>snort -V &gt; log/phien-ban.txt 2&gt;&amp;1</code>.</li>
+</ul>
+<p>Tắt DVWA mà vẫn giữ dữ liệu:</p>
+<figure class="cmd host"><figcaption><span>Máy thật, trong thư mục snort-lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>cd DVWA
+docker compose down
+cd ..</code></pre></figure>
+<p>Chỉ gửi các request tấn công trong tài liệu này tới DVWA của mình, không gửi tới web hay máy khác.</p></section></main></div><script>
+const parts=[...document.querySelectorAll('[data-who]')],btns=[...document.querySelectorAll('.roles button')];
+function pick(r,save){btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.role===r));
+parts.forEach(p=>p.hidden=!(r==='all'||p.dataset.who==='all'||p.dataset.who===r));
+if(save)try{localStorage.setItem('lab-role',r)}catch(e){}}
+btns.forEach(b=>b.addEventListener('click',()=>pick(b.dataset.role,true)));
+let r='all';try{r=localStorage.getItem('lab-role')||'all'}catch(e){}
+const t=location.hash&&document.querySelector(location.hash);if(t&&t.dataset.who&&t.dataset.who!=='all')r=t.dataset.who;pick(r);
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+const c=b.closest('.cmd').querySelector('code');let ok=true;
+try{await navigator.clipboard.writeText(c.textContent+'\n')}catch(e){const s=getSelection(),g=document.createRange();g.selectNodeContents(c);s.removeAllRanges();s.addRange(g);try{ok=document.execCommand('copy')}catch(_){ok=false}}
+b.textContent=ok?'Đã chép':'Bấm Ctrl+C';setTimeout(()=>b.textContent='Chép',1600)}));
+</script></body></html>

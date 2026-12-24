@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hướng dẫn viết — Người 4 (Snort IDS)</title><style>
+:root{--ink:#1f2125;--mute:#5b5e66;--paper:#fcfcfd;--soft:#f2f3f6;--line:#dcdee3;--accent:#0e6a68;--accent-bg:#e2f1f0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#e7e8ec;--mute:#a6a8af;--paper:#17181b;--soft:#232428;--line:#393b40;--accent:#6fd0cc;--accent-bg:#10302e;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent);text-underline-offset:2px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.page{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 20px 32px 26px;border-right:1px solid var(--line)}
+nav .who{font-size:13px;color:var(--mute);margin:0 0 14px}
+nav h2{font-size:13px;font-weight:650;margin:16px 0 4px;color:var(--mute)}
+nav ul{list-style:none;margin:0;padding:0}
+nav a{display:block;padding:4px 0;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
+nav a:hover{color:var(--accent)}
+main{padding:40px 44px 96px;min-width:0}
+main>*{max-width:720px}
+h1{font-size:31px;line-height:1.2;letter-spacing:-.015em;font-weight:700;color:var(--accent);margin:0 0 12px;text-wrap:balance}
+.intro{font-size:17px;line-height:1.55;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 8px}
+.rules{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:6px 24px 20px;margin:24px 0 8px}
+.rules h2{font-size:17px;font-weight:660;margin:18px 0 6px;color:var(--ink)}
+.rules p{margin:10px 0}
+.rules ol,.rules ul{margin:8px 0;padding-left:22px}
+.rules li{margin:5px 0}
+.rules .file{font-size:14px;color:var(--mute);margin:12px 0 0}
+.chapter{margin-top:48px;padding-top:24px;border-top:2px solid var(--line)}
+.chapter>h2{font-size:23px;line-height:1.3;font-weight:680;color:var(--accent);margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;background:var(--soft);border-radius:8px;padding:9px 15px;margin:0 0 6px;font-size:15px;line-height:1.5}
+.meta b{color:var(--ink);white-space:nowrap}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 22px 20px;margin:18px 0}
+.card>h3{font-size:18px;font-weight:660;line-height:1.3;margin:0;color:var(--ink)}
+.card>.kind{font-size:13px;color:var(--mute);margin:4px 0 0}
+.part{margin:16px 0 0}
+.part>h4{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 5px}
+.part ol,.part ul{margin:0;padding-left:20px}
+.part li{margin:5px 0}
+.part>p{margin:0}
+.part>p+ol,.part>p+ul{margin-top:6px}
+.part.done{background:var(--accent-bg);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:11px 16px;margin-top:16px}
+.part.done>h4{color:var(--accent)}
+.src{list-style:none;padding:0;margin:0}
+.src li{margin:7px 0;padding-left:16px;position:relative}
+.src li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--mute)}
+.src .what{color:var(--mute)}
+.note-src{color:var(--mute);margin:0}
+.scroll{overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border:1px solid var(--line)}
+th{background:var(--soft);font-weight:650}
+code{font-family:"Cascadia Code",Consolas,ui-monospace,Menlo,monospace;font-size:.86em;font-variant-ligatures:none}
+:not(pre)>code{background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+@media (max-width:860px){
+.page{display:block}
+nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:18px 20px 20px}
+nav ul{columns:2;margin-bottom:6px}
+main{padding:26px 18px 64px}
+main>*{max-width:none}
+h1{font-size:25px}
+.chapter>h2{font-size:21px}
+.card{padding:16px 16px 18px}
+}
+@media print{nav{display:none}.page{display:block}main>*{max-width:none}.card{break-inside:avoid}}
+</style></head>
+<body><div class="page">
+<nav aria-label="Mục lục">
+<p class="who">Người 4 — Snort IDS</p>
+<ul><li><a href="#rules">Quy tắc chung</a></li></ul>
+<h2>Bìa và Mục lục</h2>
+<ul>
+<li><a href="#cover">Bìa</a></li>
+<li><a href="#toc">Mục lục</a></li>
+</ul>
+<h2>Chương 3. Features, pros and cons</h2>
+<ul>
+<li><a href="#s31">3.1 Main features</a></li>
+<li><a href="#s32">3.2 Advantages</a></li>
+<li><a href="#s33">3.3 Limitations</a></li>
+<li><a href="#s34">3.4 HTTP and HTTPS visibility</a></li>
+<li><a href="#s35">3.5 Comparison with other tools</a></li>
+</ul>
+<h2>Kịch bản</h2>
+<ul><li><a href="#s74">7.4 Brute-force login</a></li></ul>
+<h2>Chương 8. Conclusion and References</h2>
+<ul>
+<li><a href="#concl">Conclusion</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+</nav>
+<main>
+<h1>Hướng dẫn viết — Người 4</h1>
+<p class="intro">Đây là phần việc của bạn trong báo cáo nhóm “Research on the Snort IDS”. Mỗi mục bên dưới có đủ dàn ý, hình/bảng cần có, tiêu chí đạt và nguồn để bạn viết theo.</p>
+<p class="sub">Người 4 phụ trách Bìa, Mục lục, Chương 3 (Features, pros and cons), kịch bản 7.4 (Brute-force) và Chương 8 (Conclusion, References).</p>
+
+<section class="rules" id="rules" aria-label="Quy tắc chung">
+<h2>Cách viết mỗi mục</h2>
+<ol>
+<li>Câu đầu trả lời thẳng câu hỏi của mục.</li>
+<li>Giải thích vì sao, dùng cùng một request ví dụ xuyên suốt cả bài.</li>
+<li>Đưa dẫn chứng: nguồn trích dẫn hoặc kết quả nhóm tự chạy.</li>
+<li>Câu cuối nối sang mục sau.</li>
+</ol>
+<h2>Quy tắc chung</h2>
+<ul>
+<li>Viết đủ ý theo layout, không giới hạn số trang từng mục. Đề cho cả bài khoảng 25–30 trang, lúc ghép cả nhóm mới xét.</li>
+<li>Viết tiếng Anh bằng lời mình, không dịch nguyên đoạn.</li>
+<li>Ý nào lấy từ nguồn thì có số trích dẫn ngay đó.</li>
+<li>Mục thực nghiệm ghi rõ lệnh, phiên bản và kết quả thật.</li>
+<li>Cả nhóm dùng một kiểu chữ, ví dụ A4, cỡ 12, giãn dòng 1,15.</li>
+<li>Hình và bảng có số, có chú thích, được nhắc tới trong bài.</li>
+<li>Cách ghi nguồn: <a href="https://ieeeauthorcenter.ieee.org/wp-content/uploads/IEEE-Reference-Guide.pdf" target="_blank" rel="noopener">IEEE Reference Guide</a>.</li>
+</ul>
+<p class="file">Lệnh dựng lab và chạy thực nghiệm nằm trong file riêng <code>huong-dan-lab.html</code>.</p>
+</section>
+
+<section class="chapter">
+<h2>Bìa và Mục lục</h2>
+<p class="meta"><b>Lưu ý:</b> <span>Hai mục này là phần cấu trúc của báo cáo, không phải chương nội dung nên không có mục tiêu chương hay Q&amp;A.</span></p>
+
+<article class="card" id="cover">
+<h3>Bìa</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Tên trường, khoa, môn học.</li>
+<li>Tên đề tài: Research on the Snort IDS.</li>
+<li>Số nhóm và họ tên từng thành viên.</li>
+<li>Giảng viên, thời gian.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Không áp dụng cho trang bìa.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Có tên đề tài và đủ tên bốn thành viên, vì đề bắt buộc hai thứ này.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<p class="note-src">Đề bài.</p></div>
+</article>
+
+<article class="card" id="toc">
+<h3>Mục lục</h3>
+<div class="part"><h4>Dàn ý</h4>
+<p>Mục lục tự động, hiện tới cấp 2 (1.1, 2.3).</p></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Không áp dụng.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Số trang đúng sau khi ghép.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<p class="note-src">Không cần nguồn ngoài.</p></div>
+</article>
+</section>
+
+<section class="chapter">
+<h2>Chương 3. Features, pros and cons</h2>
+<p class="meta"><b>Mục tiêu chương:</b> <span>Đánh giá Snort bằng dẫn chứng: làm được gì, mạnh ở đâu, yếu ở đâu.</span></p>
+<p class="meta"><b>Q&amp;A:</b> <span>Ưu và nhược điểm lớn nhất khi bảo vệ web? Khi nào nên dùng WAF?</span></p>
+
+<article class="card" id="s31">
+<h3>3.1 Main features</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Một câu chia tính năng theo nhu cầu: phát hiện, chặn, nhận diện, ghi log.</li>
+<li>Bảng 7–8 tính năng.</li>
+<li>Một đoạn về SnortML: dùng mô hình đã huấn luyện sẵn để xét tham số HTTP, cần thư viện LibML, không tự học thêm khi chạy.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng: tính năng, làm gì, module nào, dùng ở mục nào trong bài.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Tính năng nào có dùng thì trỏ tới đúng mục. Không liệt kê thứ nhóm không giải thích được.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://github.com/snort3/snort3/blob/3.13.3.0/doc/user/overview.txt" target="_blank" rel="noopener">User Manual, Overview</a> <span class="what">— danh sách tính năng chính</span></li>
+<li><a href="https://github.com/snort3/snort3/blob/3.13.3.0/doc/user/appid.txt" target="_blank" rel="noopener">AppId</a>, <a href="https://github.com/snort3/snort3/blob/3.13.3.0/doc/user/port_scan.txt" target="_blank" rel="noopener">Port Scan</a>, <a href="https://github.com/snort3/snort3/blob/3.13.3.0/doc/user/active.txt" target="_blank" rel="noopener">Active Response</a> <span class="what">— mỗi trang lấy một câu</span></li>
+<li><a href="https://docs.snort.org/misc/snort_ml" target="_blank" rel="noopener">SnortML</a> <span class="what">— cách hoạt động</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s32">
+<h3>3.2 Advantages</h3>
+<div class="part"><h4>Dàn ý</h4>
+<p>Bốn ưu điểm, mỗi cái viết: nhận định, dẫn chứng, lợi gì cho web.</p>
+<ol>
+<li>Mã nguồn mở, có bộ rule cộng đồng miễn phí.</li>
+<li>Nhận dịch vụ không cần khai cổng.</li>
+<li>Có nhiều buffer HTTP để viết rule chính xác.</li>
+<li>Xử lý nhiều luồng, dùng chung cấu hình.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Không cần hình hay bảng cho mục này.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Mỗi ưu điểm có một nguồn hoặc một kết quả của nhóm (5.5, 6.4). Không dùng từ quảng cáo.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://www.snort.org/downloads" target="_blank" rel="noopener">Trang tải Snort</a> <span class="what">— Community Rules</span></li>
+<li><a href="https://blog.snort.org/2021/01/snort-3-officially-released.html" target="_blank" rel="noopener">Blog Snort 1/2021</a> <span class="what">— đa luồng, nhận dịch vụ, sticky buffer</span></li>
+<li><a href="https://docs.snort.org/rules/headers/service_rules" target="_blank" rel="noopener">Service Rules</a> <span class="what">— không phụ thuộc cổng</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s33">
+<h3>3.3 Limitations</h3>
+<div class="part"><h4>Dàn ý</h4>
+<p>Bốn nhược điểm, mỗi cái kèm một cách giảm nhẹ.</p>
+<ol>
+<li>Không thấy tấn công trong traffic đã mã hoá.</li>
+<li>Rule chưa có hoặc quá hẹp thì bỏ sót.</li>
+<li>Bật nhiều rule thì báo nhầm nhiều, bật ít thì bỏ sót nhiều.</li>
+<li>Tải cao thì có thể rơi gói tin.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Không cần hình hay bảng cho mục này.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Mỗi nhược điểm có số liệu hoặc nguồn. Mở bản gốc Díaz-Verdejo rồi mới trích số.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-94.pdf" target="_blank" rel="noopener">NIST SP 800-94</a> <span class="what">— mục 4.3.3.4: mã hoá và tải cao</span></li>
+<li><a href="https://arxiv.org/abs/1909.08725" target="_blank" rel="noopener">Ficke, 2019</a> <span class="what">— Snort chỉ có alert ở 4 trên 62 lần SQL injection</span></li>
+<li><a href="https://doi.org/10.3390/app12020852" target="_blank" rel="noopener">Díaz-Verdejo, 2022</a> <span class="what">— bỏ sót và báo nhầm khi đổi bộ rule</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s34">
+<h3>3.4 HTTP and HTTPS visibility</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Câu hỏi: cùng một payload, Snort đứng ở đâu thì còn thấy?</li>
+<li>Cách thử: HTTP, HTTPS trước proxy, HTTP sau proxy.</li>
+<li>Bảng kết quả.</li>
+<li>Nhận xét: đặt Snort sau điểm giải mã thì đọc được payload, nhưng IP nguồn lúc này là IP của proxy.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng ba trường hợp: có alert không, thấy payload không, thấy IP nào. Hình nhỏ vị trí Snort.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Proxy có thêm X-Forwarded-For, để thử http_true_ip. Nói rõ với HTTPS Snort vẫn thấy IP, cổng và phần bắt tay TLS.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-94.pdf" target="_blank" rel="noopener">NIST SP 800-94</a> <span class="what">— mục 4.3.3.4: đặt cảm biến ở chỗ đã giải mã</span></li>
+<li><a href="https://docs.f5.com/nginx/admin-guide/security-controls/terminating-ssl-http/" target="_blank" rel="noopener">NGINX SSL termination</a> và <a href="https://docs.f5.com/nginx/admin-guide/web-server/reverse-proxy/" target="_blank" rel="noopener">reverse proxy</a> <span class="what">— cách dựng</span></li>
+<li><a href="https://docs.snort.org/rules/options/payload/http/true_ip" target="_blank" rel="noopener">http_true_ip</a> <span class="what">— lấy IP gốc</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s35">
+<h3>3.5 Comparison with other tools</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Nêu tiêu chí so sánh.</li>
+<li>Bảng Snort, Suricata, ModSecurity.</li>
+<li>Ba câu: khi nào nên chọn cái nào.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng: loại công cụ, đặt ở đâu, đọc được HTTPS không, ngôn ngữ rule, bộ rule có sẵn.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Không kết luận cái nào tốt nhất. Dẫn số của Hoover thì nêu cả điều kiện thử.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://docs.suricata.io/en/latest/rules/differences-from-snort.html" target="_blank" rel="noopener">Suricata: khác biệt với Snort</a></li>
+<li><a href="https://scholarworks.uark.edu/csceuht/105/" target="_blank" rel="noopener">Hoover, 2022</a> <span class="what">— Snort 3 và Suricata với bộ rule mặc định</span></li>
+<li><a href="https://github.com/owasp-modsecurity/ModSecurity" target="_blank" rel="noopener">ModSecurity</a> và <a href="https://coreruleset.org/docs/2-how-crs-works/2-2-paranoia_levels/" target="_blank" rel="noopener">CRS, Paranoia Levels</a> <span class="what">— WAF và mức báo nhầm</span></li>
+</ul></div>
+</article>
+</section>
+
+<section class="chapter">
+<h2>Kịch bản 7.4. Brute-force login</h2>
+<article class="card" id="s74">
+<h3>7.4 Brute-force login</h3>
+<p class="kind">Kịch bản — bố cục sáu phần: Attack, First rule, Bypass, Improved rule, Result, Discussion.</p>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li><b>Attack:</b> thử nhiều mật khẩu vào trang Brute Force của DVWA (/vulnerabilities/brute/, không phải trang đăng nhập chính).</li>
+<li><b>First rule:</b> đếm request tới trang đó theo IP nguồn.</li>
+<li><b>Bypass:</b> gửi chậm dưới ngưỡng. Kiểm cả báo nhầm khi người dùng tải lại trang.</li>
+<li><b>Improved rule:</b> đếm phản hồi đăng nhập sai trong file_data theo IP đích, với cửa sổ dài hơn.</li>
+<li><b>Result:</b> ba chuỗi của người viết, rồi hai chuỗi của người kiểm tra.</li>
+<li><b>Discussion:</b> chậm hơn nữa vẫn lọt, dò từ nhiều IP vẫn lọt, Snort đứng sau proxy thì đếm sai IP.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng 5 chuỗi x 2 rule: số lần thử, thời gian, alert đầu ở lần thứ mấy; một ảnh alert.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Đo alert đầu tiên ra ở lần thứ mấy. Theo mã nguồn là lần thứ count + 1. Tính theo chuỗi, không tính theo số alert, vì qua ngưỡng rồi thì mỗi lần sai đều ra alert. Mỗi chuỗi nên chạy vài lần. Nêu một cách vá ở phía web: khoá tạm hoặc xác thực hai bước.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://portswigger.net/web-security/authentication/password-based" target="_blank" rel="noopener">PortSwigger: password-based login</a> <span class="what">— cách tấn công</span></li>
+<li><a href="https://github.com/digininja/DVWA/blob/master/vulnerabilities/brute/source/low.php" target="_blank" rel="noopener">DVWA brute, low.php</a> <span class="what">— câu báo đăng nhập sai</span></li>
+<li><a href="https://docs.snort.org/rules/options/post/detection_filter" target="_blank" rel="noopener">detection_filter</a> và mã nguồn <a href="https://github.com/snort3/snort3/blob/3.13.3.0/src/filters/sfthd.cc" target="_blank" rel="noopener">sfthd.cc</a> <span class="what">— tìm THD_TYPE_DETECT: cách đếm</span></li>
+<li><a href="https://docs.snort.org/rules/options/payload/http/req_resp_detection" target="_blank" rel="noopener">Request and Response Detection</a> <span class="what">— rule xem phản hồi</span></li>
+<li><a href="https://tim.jyu.fi/velp/kurssit/tie/ties327/2023/tutorials/signature_ids" target="_blank" rel="noopener">Zolotukhin, 2023</a> <span class="what">— tạo traffic bằng Hydra</span></li>
+<li><a href="https://community.owasp.org/controls/Blocking_Brute_Force_Attacks" target="_blank" rel="noopener">OWASP: Blocking Brute Force</a> <span class="what">— cách vá</span></li>
+</ul></div>
+</article>
+</section>
+
+<section class="chapter">
+<h2>Chương 8. Conclusion and References</h2>
+<p class="meta"><b>Mục tiêu chương:</b> <span>Đóng bài đúng yêu cầu của đề: tóm tắt điều đã trình bày và liệt kê nguồn.</span></p>
+<p class="meta"><b>Q&amp;A:</b> <span>Điều quan trọng nhất nhóm rút ra là gì?</span></p>
+
+<article class="card" id="concl">
+<h3>Conclusion</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Nhắc lại câu hỏi chính.</li>
+<li>Tóm tắt từng chương, mỗi chương một câu.</li>
+<li>Kết quả ba kịch bản: bắt được gì, sót gì.</li>
+<li>Giới hạn của bài và việc có thể làm tiếp.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Không cần hình hay bảng cho mục này.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Không đưa ý mới. Số liệu khớp chương 7.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<p class="note-src">Các chương của nhóm, không cần nguồn ngoài.</p></div>
+</article>
+
+<article class="card" id="refs">
+<h3>References</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Đánh số theo thứ tự xuất hiện trong bài.</li>
+<li>Mỗi dòng: tác giả, tên, nơi đăng, năm, link, ngày truy cập.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Không cần hình hay bảng cho mục này.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Nguồn nào trong danh sách cũng được trích ít nhất một lần. Có đủ ba loại đề nêu: tài liệu, bài báo, địa chỉ web.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://ieeeauthorcenter.ieee.org/wp-content/uploads/IEEE-Reference-Guide.pdf" target="_blank" rel="noopener">IEEE Reference Guide</a></li>
+<li><span class="what">Gom toàn bộ cột Nguồn của các mục trên.</span></li>
+</ul></div>
+</article>
+</section>
+</main></div></body></html>

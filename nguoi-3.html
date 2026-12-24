@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hướng dẫn viết — Người 3 (Snort IDS)</title><style>
+:root{--ink:#1f2125;--mute:#5b5e66;--paper:#fcfcfd;--soft:#f2f3f6;--line:#dcdee3;--accent:#6a3fa0;--accent-bg:#efe8f8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#e7e8ec;--mute:#a6a8af;--paper:#17181b;--soft:#232428;--line:#393b40;--accent:#c9a9f0;--accent-bg:#271b3b;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent);text-underline-offset:2px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.page{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 20px 32px 26px;border-right:1px solid var(--line)}
+nav .who{font-size:13px;color:var(--mute);margin:0 0 14px}
+nav h2{font-size:13px;font-weight:650;margin:16px 0 4px;color:var(--mute)}
+nav ul{list-style:none;margin:0;padding:0}
+nav a{display:block;padding:4px 0;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
+nav a:hover{color:var(--accent)}
+main{padding:40px 44px 96px;min-width:0}
+main>*{max-width:720px}
+h1{font-size:31px;line-height:1.2;letter-spacing:-.015em;font-weight:700;color:var(--accent);margin:0 0 12px;text-wrap:balance}
+.intro{font-size:17px;line-height:1.55;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 8px}
+.rules{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:6px 24px 20px;margin:24px 0 8px}
+.rules h2{font-size:17px;font-weight:660;margin:18px 0 6px;color:var(--ink)}
+.rules p{margin:10px 0}
+.rules ol,.rules ul{margin:8px 0;padding-left:22px}
+.rules li{margin:5px 0}
+.rules .file{font-size:14px;color:var(--mute);margin:12px 0 0}
+.chapter{margin-top:48px;padding-top:24px;border-top:2px solid var(--line)}
+.chapter>h2{font-size:23px;line-height:1.3;font-weight:680;color:var(--accent);margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;background:var(--soft);border-radius:8px;padding:9px 15px;margin:0 0 6px;font-size:15px;line-height:1.5}
+.meta b{color:var(--ink);white-space:nowrap}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 22px 20px;margin:18px 0}
+.card>h3{font-size:18px;font-weight:660;line-height:1.3;margin:0;color:var(--ink)}
+.card>.kind{font-size:13px;color:var(--mute);margin:4px 0 0}
+.part{margin:16px 0 0}
+.part>h4{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 5px}
+.part ol,.part ul{margin:0;padding-left:20px}
+.part li{margin:5px 0}
+.part>p{margin:0}
+.part>p+ol,.part>p+ul{margin-top:6px}
+.part.done{background:var(--accent-bg);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:11px 16px;margin-top:16px}
+.part.done>h4{color:var(--accent)}
+.src{list-style:none;padding:0;margin:0}
+.src li{margin:7px 0;padding-left:16px;position:relative}
+.src li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--mute)}
+.src .what{color:var(--mute)}
+.note-src{color:var(--mute);margin:0}
+.scroll{overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border:1px solid var(--line)}
+th{background:var(--soft);font-weight:650}
+code{font-family:"Cascadia Code",Consolas,ui-monospace,Menlo,monospace;font-size:.86em;font-variant-ligatures:none}
+:not(pre)>code{background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+@media (max-width:860px){
+.page{display:block}
+nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:18px 20px 20px}
+nav ul{columns:2;margin-bottom:6px}
+main{padding:26px 18px 64px}
+main>*{max-width:none}
+h1{font-size:25px}
+.chapter>h2{font-size:21px}
+.card{padding:16px 16px 18px}
+}
+@media print{nav{display:none}.page{display:block}main>*{max-width:none}.card{break-inside:avoid}}
+</style></head>
+<body><div class="page">
+<nav aria-label="Mục lục">
+<p class="who">Người 3 — Snort IDS</p>
+<ul><li><a href="#rules">Quy tắc chung</a></li></ul>
+<h2>Chương 6. Rules and rule creation</h2>
+<ul>
+<li><a href="#s61">6.1 Rule structure</a></li>
+<li><a href="#s62">6.2 Rule options</a></li>
+<li><a href="#s63">6.3 HTTP buffers</a></li>
+<li><a href="#s64">6.4 Choosing the right buffer</a></li>
+<li><a href="#s65">6.5 Creating a rule step by step</a></li>
+<li><a href="#s66">6.6 Rule sources</a></li>
+</ul>
+<h2>Kịch bản</h2>
+<ul><li><a href="#s73">7.3 Path traversal</a></li></ul>
+</nav>
+<main>
+<h1>Hướng dẫn viết — Người 3</h1>
+<p class="intro">Đây là phần việc của bạn trong báo cáo nhóm “Research on the Snort IDS”. Mỗi mục bên dưới có đủ dàn ý, hình/bảng cần có, tiêu chí đạt và nguồn để bạn viết theo.</p>
+<p class="sub">Người 3 phụ trách Chương 6 (Rules and rule creation) và kịch bản 7.3 (Path traversal).</p>
+
+<section class="rules" id="rules" aria-label="Quy tắc chung">
+<h2>Cách viết mỗi mục</h2>
+<ol>
+<li>Câu đầu trả lời thẳng câu hỏi của mục.</li>
+<li>Giải thích vì sao, dùng cùng một request ví dụ xuyên suốt cả bài.</li>
+<li>Đưa dẫn chứng: nguồn trích dẫn hoặc kết quả nhóm tự chạy.</li>
+<li>Câu cuối nối sang mục sau.</li>
+</ol>
+<h2>Quy tắc chung</h2>
+<ul>
+<li>Viết đủ ý theo layout, không giới hạn số trang từng mục. Đề cho cả bài khoảng 25–30 trang, lúc ghép cả nhóm mới xét.</li>
+<li>Viết tiếng Anh bằng lời mình, không dịch nguyên đoạn.</li>
+<li>Ý nào lấy từ nguồn thì có số trích dẫn ngay đó.</li>
+<li>Mục thực nghiệm ghi rõ lệnh, phiên bản và kết quả thật.</li>
+<li>Cả nhóm dùng một kiểu chữ, ví dụ A4, cỡ 12, giãn dòng 1,15.</li>
+<li>Hình và bảng có số, có chú thích, được nhắc tới trong bài.</li>
+<li>Cách ghi nguồn: <a href="https://ieeeauthorcenter.ieee.org/wp-content/uploads/IEEE-Reference-Guide.pdf" target="_blank" rel="noopener">IEEE Reference Guide</a>.</li>
+</ul>
+<p class="file">Lệnh dựng lab và chạy thực nghiệm nằm trong file riêng <code>huong-dan-lab.html</code>.</p>
+</section>
+
+<section class="chapter">
+<h2>Chương 6. Rules and rule creation</h2>
+<p class="meta"><b>Mục tiêu chương:</b> <span>Đọc được một rule bất kỳ và tự viết được rule từ một request tấn công.</span></p>
+<p class="meta"><b>Q&amp;A:</b> <span>Giải thích từng phần của rule này. Vì sao tìm ../ trong http_uri có thể không khớp?</span></p>
+
+<article class="card" id="s61">
+<h3>6.1 Rule structure</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Một rule mẫu dùng cho cả chương.</li>
+<li>Header: action, giao thức, IP, cổng, hướng.</li>
+<li>Body: các option trong ngoặc.</li>
+<li>Header kiểu cũ và service rule như alert http.</li>
+<li>Action: alert, drop chặn một gói, block chặn cả luồng.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Hình tách rule mẫu thành từng phần, mỗi phần một màu.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Rule mẫu nạp được bằng snort -T. Phân biệt đúng drop với block, và nói rõ cả hai chỉ chặn thật khi chạy inline.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://docs.snort.org/rules/" target="_blank" rel="noopener">Rule Basics</a> và <a href="https://docs.snort.org/rules/headers/" target="_blank" rel="noopener">Rule Headers</a> <span class="what">— cấu trúc</span></li>
+<li><a href="https://docs.snort.org/rules/headers/actions" target="_blank" rel="noopener">Rule Actions</a> <span class="what">— định nghĩa từng action</span></li>
+<li><a href="https://docs.snort.org/rules/headers/service_rules" target="_blank" rel="noopener">Service Rules</a></li>
+</ul></div>
+</article>
+
+<article class="card" id="s62">
+<h3>6.2 Rule options</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Bốn nhóm option, mỗi nhóm một câu.</li>
+<li>Bảng option dùng trong bài.</li>
+<li>content và pcre: khi nào dùng cái nào, vì sao pcre cần content đi kèm.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng 8–10 option: tên, nhóm, ý nghĩa, ví dụ lấy từ rule của nhóm.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Chỉ đưa option có dùng trong ba kịch bản. Có đủ msg, flow, content, pcre, detection_filter, sid, rev.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://docs.snort.org/rules/options/" target="_blank" rel="noopener">Rule Options</a> <span class="what">— bốn nhóm</span></li>
+<li><a href="https://docs.snort.org/rules/options/payload/content" target="_blank" rel="noopener">content</a>, <a href="https://docs.snort.org/rules/options/payload/pcre" target="_blank" rel="noopener">pcre</a>, <a href="https://docs.snort.org/rules/options/non_payload/flow" target="_blank" rel="noopener">flow</a> <span class="what">— cú pháp và lưu ý</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s63">
+<h3>6.3 HTTP buffers</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Sticky buffer là gì: chọn chỗ tìm trước, rồi mới tìm.</li>
+<li>Bảng buffer với cùng một request mẫu.</li>
+<li>Hai lưu ý: http_param không làm fast pattern được, và không đọc form multipart.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng 6–7 buffer: chứa gì, ví dụ. Có http_uri, http_decoded_uri, http_raw_uri, http_param, http_client_body, file_data.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Nêu đủ các buffer đã liệt kê ở trên.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://docs.snort.org/rules/options/payload/http/" target="_blank" rel="noopener">HTTP Specific Options</a> <span class="what">— bảng tóm tắt</span></li>
+<li><a href="https://docs.snort.org/rules/options/payload/http/param" target="_blank" rel="noopener">http_param</a>, <a href="https://docs.snort.org/rules/options/payload/http/body" target="_blank" rel="noopener">http_client_body</a>, <a href="https://docs.snort.org/rules/options/payload/file_data" target="_blank" rel="noopener">file_data</a></li>
+<li><a href="https://docs.snort.org/rules/options/payload/fast_pattern" target="_blank" rel="noopener">fast_pattern</a> <span class="what">— buffer không dùng được</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s64">
+<h3>6.4 Choosing the right buffer</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Câu hỏi: cùng có ../, rule ở buffer nào khớp?</li>
+<li>Cách thử: bốn request (../ thường và mã hoá, ở đường dẫn và ở tham số), ba rule chỉ khác buffer.</li>
+<li>Bảng kết quả, thêm cảnh báo có sẵn 119:1, 119:11, 119:18.</li>
+<li>Giải thích bằng 5.3, rút ra cách chọn buffer.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng 4 request x 3 buffer, cột cuối là cảnh báo có sẵn.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Gửi bằng curl --path-as-is, vì curl tự bỏ ../ trong đường dẫn. Dùng Snort từ 3.11.1.0 trở lên, bản cũ hơn không có http_decoded_uri.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://docs.snort.org/rules/options/payload/http/decoded_uri" target="_blank" rel="noopener">http_decoded_uri</a> <span class="what">— ví dụ ba buffer khác nhau</span></li>
+<li><a href="https://github.com/snort3/snort3/releases/download/3.13.3.0/snort_reference.html" target="_blank" rel="noopener">Reference Manual</a> <span class="what">— tìm 119:11: ý nghĩa cảnh báo</span></li>
+<li><a href="https://curl.se/docs/manpage.html" target="_blank" rel="noopener">curl</a> <span class="what">— tìm path-as-is</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s65">
+<h3>6.5 Creating a rule step by step</h3>
+<div class="part"><h4>Dàn ý</h4>
+<p>Ví dụ dùng XSS, để không lặp lại 7.3.</p>
+<ol>
+<li>So request tấn công với request bình thường.</li>
+<li>Chọn dấu hiệu khó thay đổi.</li>
+<li>Chọn buffer, rồi chọn fast pattern.</li>
+<li>Viết rule, đặt sid và rev.</li>
+<li>Thử bằng pcap.</li>
+<li>Mỗi lần sửa một điều kiện rồi đo lại.</li>
+<li>Đối chiếu checklist.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Hình luồng các bước, rule qua 2–3 phiên bản, khung checklist.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Thấy được rule đổi gì ở mỗi bước và vì sao. Chỉ là ví dụ, không cần bộ thử đủ 10 request.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://arxiv.org/abs/2402.09644" target="_blank" rel="noopener">Guide, 2024</a> <span class="what">— tác động khi bỏ một điều kiện content</span></li>
+<li><a href="https://docs.snort.org/rules/options/payload/pcre" target="_blank" rel="noopener">pcre</a> <span class="what">— vì sao cần content</span></li>
+<li><a href="https://portswigger.net/web-security/cross-site-scripting/reflected" target="_blank" rel="noopener">PortSwigger: reflected XSS</a> và <a href="https://github.com/digininja/DVWA/blob/master/vulnerabilities/xss_r/source/low.php" target="_blank" rel="noopener">DVWA XSS</a> <span class="what">— request mẫu</span></li>
+<li><a href="https://giac.org/paper/gcia/7994/configuring-security-onion-detect-prevent-web-application-attacks/117146" target="_blank" rel="noopener">Deuble, 2012</a> <span class="what">— cách bắt XSS trên DVWA, cú pháp Snort 2</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s66">
+<h3>6.6 Rule sources</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Ba bộ rule: Community, Registered, Subscription.</li>
+<li>Vì sao vẫn cần tự viết rule cho web của mình.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Không cần hình hay bảng cho mục này.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Nêu đúng khác biệt: rule trả phí có sớm hơn bản Registered 30 ngày.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://www.snort.org/downloads" target="_blank" rel="noopener">Trang tải Snort</a> và <a href="https://www.snort.org/products" target="_blank" rel="noopener">Rule Subscriptions</a> <span class="what">— các bộ rule</span></li>
+</ul></div>
+</article>
+</section>
+
+<section class="chapter">
+<h2>Kịch bản 7.3. Path traversal</h2>
+<article class="card" id="s73">
+<h3>7.3 Path traversal</h3>
+<p class="kind">Kịch bản — bố cục sáu phần: Attack, First rule, Bypass, Improved rule, Result, Discussion.</p>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li><b>Attack:</b> trang File Inclusion của DVWA mở file theo tham số page. Request page=../../../../../../etc/passwd. Trang nằm sâu năm cấp, nên cần ít nhất năm lần ../</li>
+<li><b>First rule:</b> tìm ../ trong http_raw_uri.</li>
+<li><b>Bypass:</b> mã hoá thành %2e%2e%2f. Thử thêm đường dẫn tuyệt đối page=/etc/passwd.</li>
+<li><b>Improved rule:</b> hai rule riêng. Một rule tìm ../ trong http_decoded_uri, một rule tìm tên file nhạy cảm trong http_param page.</li>
+<li><b>Result:</b> bộ của người viết, rồi bộ của người kiểm tra.</li>
+<li><b>Discussion:</b> ../ ở tham số khác ở đường dẫn, vì Snort chỉ rút gọn phần đường dẫn. File không có trong danh sách vẫn lọt.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng hai bản rule với hai bộ request, recall và precision; một ảnh alert.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Bản né vẫn đọc được file, có ảnh chứng minh. Request hợp lệ có tên file như report..pdf. Chốt rule rồi mới thử bộ của người kiểm tra. Sửa sau đó thì ghi là bản rule mới. Nêu một cách vá ở phía web: chỉ cho phép danh sách file cố định.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://portswigger.net/web-security/file-path-traversal" target="_blank" rel="noopener">PortSwigger: path traversal</a> <span class="what">— cách tấn công, cách né, cách vá</span></li>
+<li><a href="https://github.com/digininja/DVWA/blob/master/vulnerabilities/fi/source/low.php" target="_blank" rel="noopener">DVWA fi, low.php</a> <span class="what">— chỗ bị lỗi</span></li>
+<li><a href="https://community.owasp.org/attacks/Path_Traversal" target="_blank" rel="noopener">OWASP: Path Traversal</a> <span class="what">— các dạng mã hoá</span></li>
+<li><a href="https://cwe.mitre.org/data/definitions/22.html" target="_blank" rel="noopener">CWE-22</a> <span class="what">— định nghĩa lỗi</span></li>
+</ul></div>
+</article>
+</section>
+</main></div></body></html>

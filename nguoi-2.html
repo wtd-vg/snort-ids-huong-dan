@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hướng dẫn viết — Người 2 (Snort IDS)</title><style>
+:root{--ink:#1f2125;--mute:#5b5e66;--paper:#fcfcfd;--soft:#f2f3f6;--line:#dcdee3;--accent:#9a5300;--accent-bg:#f6ecdf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#e7e8ec;--mute:#a6a8af;--paper:#17181b;--soft:#232428;--line:#393b40;--accent:#f1b274;--accent-bg:#332516;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent);text-underline-offset:2px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.page{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 20px 32px 26px;border-right:1px solid var(--line)}
+nav .who{font-size:13px;color:var(--mute);margin:0 0 14px}
+nav h2{font-size:13px;font-weight:650;margin:16px 0 4px;color:var(--mute)}
+nav ul{list-style:none;margin:0;padding:0}
+nav a{display:block;padding:4px 0;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
+nav a:hover{color:var(--accent)}
+main{padding:40px 44px 96px;min-width:0}
+main>*{max-width:720px}
+h1{font-size:31px;line-height:1.2;letter-spacing:-.015em;font-weight:700;color:var(--accent);margin:0 0 12px;text-wrap:balance}
+.intro{font-size:17px;line-height:1.55;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 8px}
+.rules{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:6px 24px 20px;margin:24px 0 8px}
+.rules h2{font-size:17px;font-weight:660;margin:18px 0 6px;color:var(--ink)}
+.rules p{margin:10px 0}
+.rules ol,.rules ul{margin:8px 0;padding-left:22px}
+.rules li{margin:5px 0}
+.rules .file{font-size:14px;color:var(--mute);margin:12px 0 0}
+.chapter{margin-top:48px;padding-top:24px;border-top:2px solid var(--line)}
+.chapter>h2{font-size:23px;line-height:1.3;font-weight:680;color:var(--accent);margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;background:var(--soft);border-radius:8px;padding:9px 15px;margin:0 0 6px;font-size:15px;line-height:1.5}
+.meta b{color:var(--ink);white-space:nowrap}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 22px 20px;margin:18px 0}
+.card>h3{font-size:18px;font-weight:660;line-height:1.3;margin:0;color:var(--ink)}
+.card>.kind{font-size:13px;color:var(--mute);margin:4px 0 0}
+.part{margin:16px 0 0}
+.part>h4{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 5px}
+.part ol,.part ul{margin:0;padding-left:20px}
+.part li{margin:5px 0}
+.part>p{margin:0}
+.part.done{background:var(--accent-bg);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:11px 16px;margin-top:16px}
+.part.done>h4{color:var(--accent)}
+.src{list-style:none;padding:0;margin:0}
+.src li{margin:7px 0;padding-left:16px;position:relative}
+.src li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--mute)}
+.src .what{color:var(--mute)}
+.note-src{color:var(--mute);margin:0}
+.scroll{overflow-x:auto;margin:0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border:1px solid var(--line)}
+th{background:var(--soft);font-weight:650}
+code{font-family:"Cascadia Code",Consolas,ui-monospace,Menlo,monospace;font-size:.86em;font-variant-ligatures:none}
+:not(pre)>code{background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+@media (max-width:860px){
+.page{display:block}
+nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:18px 20px 20px}
+nav ul{columns:2;margin-bottom:6px}
+main{padding:26px 18px 64px}
+main>*{max-width:none}
+h1{font-size:25px}
+.chapter>h2{font-size:21px}
+.card{padding:16px 16px 18px}
+}
+@media print{nav{display:none}.page{display:block}main>*{max-width:none}.card{break-inside:avoid}}
+</style></head>
+<body><div class="page">
+<nav aria-label="Mục lục">
+<p class="who">Người 2 — Snort IDS</p>
+<ul><li><a href="#rules">Quy tắc chung</a></li></ul>
+<h2>Chương 4. Installation</h2>
+<ul>
+<li><a href="#s41">4.1 Requirements</a></li>
+<li><a href="#s42">4.2 Building LibDAQ and Snort 3</a></li>
+<li><a href="#s43">4.3 Verification and common errors</a></li>
+</ul>
+<h2>Chương 5. Configuration</h2>
+<ul>
+<li><a href="#s51">5.1 Configuration files</a></li>
+<li><a href="#s52">5.2 Network variables and rule files</a></li>
+<li><a href="#s53">5.3 HTTP inspection</a></li>
+<li><a href="#s54">5.4 Running modes and alert output</a></li>
+<li><a href="#s55">5.5 Effect of wrong settings</a></li>
+</ul>
+<h2>Kịch bản</h2>
+<ul><li><a href="#s71">7.1 Lab setup</a></li></ul>
+</nav>
+<main>
+<h1>Hướng dẫn viết — Người 2</h1>
+<p class="intro">Đây là phần việc của bạn trong báo cáo nhóm “Research on the Snort IDS”. Mỗi mục bên dưới có đủ dàn ý, hình/bảng cần có, tiêu chí đạt và nguồn để bạn viết theo.</p>
+<p class="sub">Người 2 phụ trách Chương 4 (Installation), Chương 5 (Configuration) và mục 7.1 (Lab setup).</p>
+
+<section class="rules" id="rules" aria-label="Quy tắc chung">
+<h2>Cách viết mỗi mục</h2>
+<ol>
+<li>Câu đầu trả lời thẳng câu hỏi của mục.</li>
+<li>Giải thích vì sao, dùng cùng một request ví dụ xuyên suốt cả bài.</li>
+<li>Đưa dẫn chứng: nguồn trích dẫn hoặc kết quả nhóm tự chạy.</li>
+<li>Câu cuối nối sang mục sau.</li>
+</ol>
+<h2>Quy tắc chung</h2>
+<ul>
+<li>Viết đủ ý theo layout, không giới hạn số trang từng mục. Đề cho cả bài khoảng 25–30 trang, lúc ghép cả nhóm mới xét.</li>
+<li>Viết tiếng Anh bằng lời mình, không dịch nguyên đoạn.</li>
+<li>Ý nào lấy từ nguồn thì có số trích dẫn ngay đó.</li>
+<li>Mục thực nghiệm ghi rõ lệnh, phiên bản và kết quả thật.</li>
+<li>Cả nhóm dùng một kiểu chữ, ví dụ A4, cỡ 12, giãn dòng 1,15.</li>
+<li>Hình và bảng có số, có chú thích, được nhắc tới trong bài.</li>
+<li>Cách ghi nguồn: <a href="https://ieeeauthorcenter.ieee.org/wp-content/uploads/IEEE-Reference-Guide.pdf" target="_blank" rel="noopener">IEEE Reference Guide</a>.</li>
+</ul>
+<p class="file">Lệnh dựng lab và chạy thực nghiệm nằm trong file riêng <code>huong-dan-lab.html</code>.</p>
+</section>
+
+<section class="chapter">
+<h2>Chương 4. Installation</h2>
+<p class="meta"><b>Mục tiêu chương:</b> <span>Người khác làm theo là cài được, và hiểu từng bước để làm gì.</span></p>
+<p class="meta"><b>Q&amp;A:</b> <span>Vì sao cài từ mã nguồn? LibDAQ làm gì?</span></p>
+
+<article class="card" id="s41">
+<h3>4.1 Requirements</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Hệ điều hành và phiên bản đã dùng: Snort 3.13.3.0, LibDAQ 3.0.29.</li>
+<li>Bảng thư viện bắt buộc.</li>
+<li>Thư viện tuỳ chọn có liên quan tới bài: hyperscan, libml.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng: thư viện, dùng để làm gì, bắt buộc hay tuỳ chọn, tên gói apt.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Tên gói lấy từ lệnh nhóm đã chạy thật. Phiên bản LibDAQ khớp ghi chú phát hành.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://docs.snort.org/start/installation" target="_blank" rel="noopener">Installing Snort</a> <span class="what">— phần Required và Optional Packages</span></li>
+<li><a href="https://github.com/snort3/snort3/releases/tag/3.13.3.0" target="_blank" rel="noopener">Ghi chú phát hành 3.13.3.0</a> <span class="what">— phiên bản LibDAQ, LibML đi kèm</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s42">
+<h3>4.2 Building LibDAQ and Snort 3</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Thứ tự: thư viện, LibDAQ, ldconfig, Snort.</li>
+<li>LibDAQ: lệnh và giải thích.</li>
+<li>Snort: --prefix, --enable-debug-msgs, make install.</li>
+<li>Vì sao không dùng apt install snort.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Hai khối lệnh, có đánh số dòng để giải thích.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Mỗi lệnh có một câu giải thích. Làm lại trên máy ảo trắng vẫn chạy. Không dán log build dài.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://docs.snort.org/start/installation" target="_blank" rel="noopener">Installing Snort</a> <span class="what">— phần Installing LibDAQ và Building Snort</span></li>
+<li><a href="https://github.com/snort3/snort3/blob/3.13.3.0/doc/user/tutorial.txt" target="_blank" rel="noopener">User Manual, Tutorial</a> <span class="what">— mục Building</span></li>
+<li><a href="https://packages.ubuntu.com/noble/snort" target="_blank" rel="noopener">Gói snort trên Ubuntu 24.04</a> <span class="what">— vẫn là bản 2.9.20</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s43">
+<h3>4.3 Verification and common errors</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Kiểm tra bằng snort -V, snort --daq-list và snort -T.</li>
+<li>Một ảnh kết quả.</li>
+<li>Bảng 3–4 lỗi nhóm đã gặp: hiện tượng, nguyên nhân, cách sửa.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Ảnh snort -V, bảng lỗi.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Lỗi trong bảng là lỗi gặp thật, có ảnh hoặc log lưu lại.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://github.com/snort3/snort3/blob/3.13.3.0/doc/user/tutorial.txt" target="_blank" rel="noopener">User Manual, Tutorial</a> <span class="what">— mục Common Errors và Gotchas</span></li>
+<li><a href="https://dev.to/almahmudkhalif/lab-task-13-how-i-built-a-network-intrusion-detection-system-with-snort-3-on-ubuntu-and-caught-3mep" target="_blank" rel="noopener">Lab Snort 3 trên DEV</a> <span class="what">— chỉ để đối chiếu, không trích vào bài</span></li>
+</ul></div>
+</article>
+</section>
+
+<section class="chapter">
+<h2>Chương 5. Configuration</h2>
+<p class="meta"><b>Mục tiêu chương:</b> <span>Biết chỉnh Snort ở đâu, và chỉnh sai thì mất gì.</span></p>
+<p class="meta"><b>Q&amp;A:</b> <span>HOME_NET là gì, đặt sai thì sao? http_inspect làm gì với URL?</span></p>
+
+<article class="card" id="s51">
+<h3>5.1 Configuration files</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>snort.lua, snort_defaults.lua và file .rules: mỗi file giữ việc gì.</li>
+<li>Tám phần trong snort.lua.</li>
+<li>Module là một bảng Lua, ví dụ http_inspect = { }. Xem giá trị mặc định bằng snort --help-config.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Sơ đồ các file và thứ tự nạp.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Ví dụ là cấu hình nhóm đã dùng. Không dán cả file.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://docs.snort.org/start/configuration" target="_blank" rel="noopener">Configuration</a> <span class="what">— các loại module, cách bật</span></li>
+<li><a href="https://github.com/snort3/snort3/blob/3.13.3.0/lua/snort.lua" target="_blank" rel="noopener">snort.lua 3.13.3.0</a> và <a href="https://github.com/snort3/snort3/blob/3.13.3.0/lua/snort_defaults.lua" target="_blank" rel="noopener">snort_defaults.lua</a> <span class="what">— file gốc</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s52">
+<h3>5.2 Network variables and rule files</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>HOME_NET và EXTERNAL_NET mặc định là any. Nên đặt thế nào cho lab.</li>
+<li>Nạp rule: trong mục ips, hoặc bằng -R khi thử.</li>
+<li>Bật cảnh báo có sẵn bằng enable_builtin_rules.</li>
+<li>Kiểm cấu hình bằng snort -T.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Đoạn cấu hình 8–10 dòng có chú thích.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Đoạn cấu hình chạy được nguyên văn. Nói rõ vì sao không nên để any trong mạng thật.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://docs.snort.org/start/rules" target="_blank" rel="noopener">Snort Rules</a> <span class="what">— phần Loading Rules</span></li>
+<li><a href="https://github.com/snort3/snort3/blob/3.13.3.0/lua/snort.lua" target="_blank" rel="noopener">snort.lua 3.13.3.0</a> <span class="what">— phần 1 và 5</span></li>
+<li><a href="https://docs.snort.org/rules/headers/ips" target="_blank" rel="noopener">IP Addresses</a> <span class="what">— biến mạng trong rule</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s53">
+<h3>5.3 HTTP inspection</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Vì sao phải chuẩn hoá: một URL viết được nhiều cách.</li>
+<li>Giải mã %xx, giải mã hai lần, đổi dấu + thành khoảng trắng.</li>
+<li>simplify_path bỏ ../ trong phần đường dẫn.</li>
+<li>Bảng trước và sau.</li>
+<li>Hệ quả cho người viết rule, trỏ sang 6.4.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng 4–5 URL: gốc, http_decoded_uri, http_uri.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Giá trị trong bảng lấy từ trace buffer nhóm chạy, không suy đoán. Nói rõ tuỳ chọn nào bật sẵn: utf8, plus_to_space, iis_double_decode, simplify_path.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://github.com/snort3/snort3/blob/3.13.3.0/doc/user/http_inspect.txt" target="_blank" rel="noopener">User Manual, HTTP Inspector</a> <span class="what">— phần Configuration: các tuỳ chọn về URI</span></li>
+<li><a href="https://docs.snort.org/rules/options/payload/http/uri" target="_blank" rel="noopener">http_uri, http_raw_uri</a> và <a href="https://docs.snort.org/rules/options/payload/http/decoded_uri" target="_blank" rel="noopener">http_decoded_uri</a> <span class="what">— mỗi buffer chứa gì</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s54">
+<h3>5.4 Running modes and alert output</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Bảng ba cách chạy kèm lệnh: đọc pcap, passive, inline.</li>
+<li>Passive chỉ nghe và báo. Inline đứng giữa đường truyền nên mới chặn được, nhưng báo nhầm sẽ chặn cả người dùng thật.</li>
+<li>Cùng một alert ở alert_fast và alert_json.</li>
+<li>Nhóm dùng cách nào trong chương 7, vì sao.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng cách chạy, hai mẫu alert.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Hai mẫu alert là của nhóm, từ cùng một file pcap.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://docs.snort.org/start/inspection" target="_blank" rel="noopener">Reading Traffic</a> <span class="what">— passive, inline, tuỳ chọn -r, -i, -Q</span></li>
+<li><a href="https://docs.snort.org/start/alert_logging" target="_blank" rel="noopener">Alert Logging</a> <span class="what">— các kiểu log và trường dữ liệu</span></li>
+</ul></div>
+</article>
+
+<article class="card" id="s55">
+<h3>5.5 Effect of wrong settings</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Câu hỏi: cấu hình sai thì mất alert nào?</li>
+<li>Cách thử: cùng một tấn công, ba kiểu rule. A: alert tcp tới $HTTP_PORTS, tìm content thô. B: giống A nhưng dùng http_uri. C: alert http.</li>
+<li>Bảng ba rule với bốn cấu hình.</li>
+<li>Nhận xét: nên viết header rule thế nào.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Bảng 3 rule x 4 cấu hình: đúng; HOME_NET sai; EXTERNAL_NET loại trừ HOME_NET khi Kali cùng mạng; web ở cổng 4280.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Có rule A không dùng buffer HTTP, thiếu nó thì không so được. Kiểm chứng một điểm tài liệu và mã nguồn nói khác nhau: User Manual viết rule có option HTTP thì bỏ qua header, còn mã nguồn chỉ bỏ qua cổng, vẫn kiểm tra IP. Ghi rõ HTTP_PORTS mặc định không có 4280.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://github.com/snort3/snort3/blob/3.13.3.0/doc/user/concepts.txt" target="_blank" rel="noopener">User Manual, Concepts</a> <span class="what">— mục Rule Evaluation: khi nào header bị bỏ qua</span></li>
+<li>Mã nguồn <a href="https://github.com/snort3/snort3/blob/3.13.3.0/src/detection/detection_options.cc" target="_blank" rel="noopener">detection_options.cc</a> và <a href="https://github.com/snort3/snort3/blob/3.13.3.0/src/detection/rtn_checks.cc" target="_blank" rel="noopener">rtn_checks.cc</a> <span class="what">— tìm check_ports: phần nào thật sự bị bỏ qua</span></li>
+<li><a href="https://docs.snort.org/rules/headers/service_rules" target="_blank" rel="noopener">Service Rules</a> và <a href="https://docs.snort.org/rules/headers/ports" target="_blank" rel="noopener">Port Numbers</a></li>
+<li><a href="https://github.com/snort3/snort3/blob/3.13.3.0/lua/snort_defaults.lua" target="_blank" rel="noopener">snort_defaults.lua</a> <span class="what">— danh sách HTTP_PORTS</span></li>
+</ul></div>
+</article>
+</section>
+
+<section class="chapter">
+<h2>Kịch bản 7.1. Lab setup</h2>
+<article class="card" id="s71">
+<h3>7.1 Lab setup</h3>
+<div class="part"><h4>Dàn ý</h4>
+<ol>
+<li>Sơ đồ mạng, Snort đứng ở đâu.</li>
+<li>Bảng máy: vai trò, phần mềm, phiên bản.</li>
+<li>Cách chạy: đọc pcap để đo, chạy trực tiếp để kiểm lại.</li>
+<li>Hai bộ thử: bộ của người viết rule, và bộ do người kiểm tra tự soạn khi chưa xem rule.</li>
+<li>Cách tính recall và precision: kịch bản 1 và 2 đếm theo request, một request ra nhiều alert vẫn tính là một. Kịch bản 3 đếm theo chuỗi đăng nhập.</li>
+</ol></div>
+<div class="part"><h4>Hình/bảng cần có</h4>
+<p>Sơ đồ mạng, bảng máy.</p></div>
+<div class="part done"><h4>Đạt khi</h4>
+<p>Ghi rõ lab nằm trong mạng riêng. Người khác dựng lại được từ bảng máy.</p></div>
+<div class="part"><h4>Nguồn</h4>
+<ul class="src">
+<li><a href="https://github.com/digininja/DVWA/blob/master/README.md" target="_blank" rel="noopener">DVWA README</a> <span class="what">— cách chạy, mức bảo mật</span></li>
+<li><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-94.pdf" target="_blank" rel="noopener">NIST SP 800-94</a> <span class="what">— mục 4.2.2: vị trí đặt cảm biến</span></li>
+<li><a href="https://dergipark.org.tr/tr/download/article-file/5322170" target="_blank" rel="noopener">Abdelhalim, 2025</a> <span class="what">— cách mô tả lab Snort 3 trong máy ảo</span></li>
+</ul></div>
+</article>
+</section>
+</main></div></body></html>
