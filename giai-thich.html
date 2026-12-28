@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Đọc hiểu toàn diện báo cáo Snort IDS — Bảo mật ứng dụng Web</title>
+  <style>
+    :root {
+      --bg: #f6f8f9;
+      --surface: #ffffff;
+      --surface-alt: #edf5f4;
+      --fg: #1b262c;
+      --fg-muted: #4a5d66;
+      --accent: #0f766e;
+      --accent-strong: #115e59;
+      --accent-soft: #d6f1ee;
+      --border: #d0dde0;
+      --code-bg: #eef2f5;
+      --code-fg: #132026;
+      --warn-bg: #fdf6e9;
+      --warn-border: #e5c384;
+      --shadow: 0 1px 3px rgba(15, 35, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e161b;
+        --surface: #162229;
+        --surface-alt: #172b2d;
+        --fg: #e3ecee;
+        --fg-muted: #9ab0b8;
+        --accent: #38bdf8;
+        --accent-strong: #5eead4;
+        --accent-soft: #15373b;
+        --border: #293d47;
+        --code-bg: #0b1115;
+        --code-fg: #dce9ed;
+        --warn-bg: #262015;
+        --warn-border: #785c2a;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 1.03rem;
+      line-height: 1.74;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-wrap {
+      max-width: 70ch;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.25rem 1.15rem 4.5rem;
+    }
+
+    header.hero {
+      padding-bottom: 1.75rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 2rem;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 4.8vw, 2.2rem);
+      line-height: 1.25;
+      margin: 0 0 0.75rem;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--fg-muted);
+    }
+
+    h2 {
+      font-size: clamp(1.28rem, 3.6vw, 1.55rem);
+      line-height: 1.32;
+      margin: 2.8rem 0 0.9rem;
+      padding-top: 0.4rem;
+      color: var(--fg);
+      border-left: 4px solid var(--accent);
+      padding-left: 0.75rem;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      line-height: 1.4;
+      margin: 1.85rem 0 0.55rem;
+      color: var(--accent-strong);
+    }
+
+    p {
+      margin: 0 0 1.05rem;
+    }
+
+    .lead-purpose {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      padding: 0.8rem 1rem;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 1.25rem;
+      color: var(--fg);
+    }
+
+    a {
+      color: var(--accent-strong);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--accent);
+    }
+
+    nav.toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem 1.35rem;
+      margin: 1.75rem 0 2.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .toc-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--fg-muted);
+      margin: 0 0 0.75rem;
+    }
+
+    nav.toc ol {
+      margin: 0;
+      padding-left: 1.35rem;
+    }
+
+    nav.toc li {
+      margin-bottom: 0.42rem;
+      line-height: 1.45;
+    }
+
+    nav.toc li:last-child {
+      margin-bottom: 0;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 0.14em 0.4em;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    pre.rule-box {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      margin: 1rem 0 1.2rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .callout {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 8px;
+      padding: 0.95rem 1.1rem;
+      margin: 1.3rem 0;
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Sơ đồ luồng xử lý gói tin */
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin: 1.4rem 0 1.6rem;
+    }
+
+    .pipe-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+      box-shadow: var(--shadow);
+    }
+
+    .pipe-step-head {
+      font-weight: 700;
+      color: var(--accent-strong);
+      margin-bottom: 0.2rem;
+    }
+
+    .pipe-step-desc {
+      font-size: 0.94rem;
+      color: var(--fg-muted);
+      margin: 0;
+    }
+
+    .pipe-arrow {
+      text-align: center;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      font-size: 1.15rem;
+      user-select: none;
+    }
+
+    /* Khung thẻ kịch bản lab */
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.2rem;
+      margin: 1.35rem 0;
+      box-shadow: var(--shadow);
+    }
+
+    .lab-card h3 {
+      margin-top: 0;
+    }
+
+    .proof-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.65rem;
+    }
+
+    /* Bảng so sánh responsive */
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.94rem;
+    }
+
+    table.compare-table th,
+    table.compare-table td {
+      text-align: left;
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    table.compare-table th {
+      background: var(--surface-alt);
+      color: var(--fg);
+      font-weight: 700;
+    }
+
+    table.compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    @media (max-width: 580px) {
+      .page-wrap {
+        padding: 1.5rem 1rem 3.5rem;
+      }
+
+      table.compare-table,
+      table.compare-table thead,
+      table.compare-table tbody,
+      table.compare-table th,
+      table.compare-table td,
+      table.compare-table tr {
+        display: block;
+      }
+
+      table.compare-table thead {
+        display: none;
+      }
+
+      table.compare-table tr {
+        border-bottom: 2px solid var(--border);
+        padding: 0.5rem 0;
+      }
+
+      table.compare-table tr:last-child {
+        border-bottom: none;
+      }
+
+      table.compare-table td {
+        border-bottom: none;
+        padding: 0.35rem 0.85rem;
+      }
+
+      table.compare-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--fg-muted);
+        margin-bottom: 0.12rem;
+      }
+    }
+
+    footer.doc-footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      color: var(--fg-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrap">
+    <header class="hero">
+      <span class="eyebrow">Môn Web Security · Nhóm 4 người · Đề tài Snort 3 IDS</span>
+      <h1>Bức tranh tổng thể về báo cáo Snort IDS bảo vệ ứng dụng Web</h1>
+      <p class="subtitle">Trang đọc hiểu giúp nối mạch toàn bộ tám chương lý thuyết và bảy phép thử thực nghiệm thành một câu chuyện thống nhất.</p>
+    </header>
+
+    <section id="mo-dau">
+      <h2>Báo cáo này làm gì và bạn đọc trang này để làm gì</h2>
+      <p class="lead-purpose">Phần mở đầu này giúp bạn hình dung mục tiêu cốt lõi của báo cáo tám chương và cách trang giải thích này rút ngắn thời gian ôn tập của cả nhóm.</p>
+      <p>Khi một nhóm bốn người cùng chia nhau viết báo cáo và dựng bài lab về hệ thống phát hiện xâm nhập Snort, rủi ro lớn nhất không phải là thiếu nội dung mà là sự đứt mạch. Người viết phần kiến trúc hiểu rõ luồng gói tin nhưng ít đụng vào rule thực tế; người làm thực nghiệm trên ứng dụng web lại quen gõ lệnh mà chưa chắc cắt nghĩa được vì sao đổi một từ khoá lại khiến cảnh báo biến mất. Nếu đọc rời từng chương, bạn sẽ thấy tám mảng kiến thức đứng cạnh nhau khá độc lập.</p>
+      <p>Trang này không chép lại nguyên văn bản báo cáo học thuật, cũng không liệt kê từng dòng lệnh cài đặt kiểu hướng dẫn bấm nút làm lab. Mục đích duy nhất của trang là đóng vai người dẫn đường, giải thích lại toàn bộ đề tài bằng ngôn ngữ tự nhiên để bất kỳ thành viên nào trong nhóm—hay người đọc mới tiếp cận—cũng nắm được bản chất và trả lời trôi chảy câu hỏi phản biện.</p>
+      <p>Trong báo cáo chính thức, mạch nội dung đi từ việc xác định bài toán ở Chương 1, mổ xẻ kiến trúc bên trong Snort 3 ở Chương 2, đánh giá ưu nhược điểm và bài toán mã hoá HTTPS ở Chương 3, rồi bước sang giai đoạn dựng công cụ từ mã nguồn ở Chương 4 và cấu hình ở Chương 5. Chương 6 đặt nền móng về cú pháp viết luật phát hiện (rule), để rồi toàn bộ lý thuyết ấy được đem ra kiểm chứng bằng các đòn tấn công thật trên môi trường DVWA ở Chương 7 trước khi đúc kết ở Chương 8. Khi đọc hết trang này, bạn sẽ thấy mọi chi tiết lý thuyết ở sáu chương đầu đều có lý do tồn tại rất cụ thể ở phòng lab Chương 7.</p>
+    </section>
+
+    <nav class="toc" aria-label="Mục lục trang">
+      <p class="toc-title">Mục lục đọc nhanh</p>
+      <ol>
+        <li><a href="#mo-dau">Báo cáo này làm gì và bạn đọc trang này để làm gì</a></li>
+        <li><a href="#snort-la-gi">Snort là gì và bài toán giám sát ứng dụng web</a></li>
+        <li><a href="#luong-xu-ly">Snort nhìn một request HTTP thế nào từ card mạng đến file log</a></li>
+        <li><a href="#tinh-nang-va-https">Điểm mạnh, giới hạn của Snort và khoảng mù trước HTTPS</a></li>
+        <li><a href="#cai-dat-cau-hinh">Dựng Snort 3 từ mã nguồn và cái bẫy cấu hình làm mất trắng cảnh báo</a></li>
+        <li><a href="#ngon-ngu-rule">Ngôn ngữ của rule: bộ đệm dính, chuẩn hoá URL, lọc nhanh và đếm ngưỡng</a></li>
+        <li><a href="#kich-ban-thuc-nghiem">Bảy phép thử trên DVWA và điều mỗi kịch bản chứng minh</a></li>
+        <li><a href="#ket-noi-ly-thuyet-lab">Sợi chỉ nối tám chương: bản đồ ghép lý thuyết với thực nghiệm</a></li>
+        <li><a href="#ket-luan">Nhìn lại toàn bài: ba nhận thức đọng lại sau báo cáo</a></li>
+      </ol>
+    </nav>
+
+    <section id="snort-la-gi">
+      <h2>Snort là gì và bài toán giám sát ứng dụng web</h2>
+      <p class="lead-purpose">Phần này tương ứng với Chương 1 của báo cáo, làm rõ vai trò của một hệ thống phát hiện xâm nhập (IDS) đối với hệ thống web và giới hạn phạm vi nghiên cứu của nhóm.</p>
+      <p>Nhiều người mới học bảo mật thường nghĩ tường lửa (firewall) truyền thống là đủ để che chắn cho máy chủ web. Thực tế, tường lửa mạng buộc phải mở cổng 80 (HTTP) và 443 (HTTPS) để khách hàng truy cập trang web bình thường. Kẻ tấn công web không cần đập cửa xông vào các cổng bị khoá; họ đi đường hoàng qua đúng cổng 80 hoặc 443 đó, nhưng giấu câu lệnh đánh cắp cơ sở dữ liệu hoặc mã độc ngay bên trong đường dẫn URL và biểu mẫu đăng nhập.</p>
+      <p>Đó là lúc cần tới IDS (Intrusion Detection System — hệ thống phát hiện xâm nhập), mà đại diện kinh điển nhất trong thế giới mã nguồn mở là Snort. Ở vai trò IDS mà báo cáo này tập trung khảo sát, Snort không đứng chắn ngang đường truyền để cắt đứt kết nối như tường lửa hay hệ thống ngăn chặn xâm nhập (IPS). Thay vào đó, Snort hoạt động giống một camera giám sát đặt cạnh luồng giao thông: nó âm thầm sao chép mọi gói tin đi qua card mạng, mở ra đối chiếu với một bộ quy tắc nhận diện dấu hiệu xấu gọi là <em>rule</em>, và lập tức ghi cảnh báo (alert) khi phát hiện mẫu trùng khớp.</p>
+      <p>Cách tiếp cận lắng nghe thụ động này có một lợi thế thực tế rất lớn cho người vận hành web. Một rule mới viết chưa chuẩn sẽ không vô tình chặn nhầm khách hàng hợp lệ hay làm sập dịch vụ đang chạy, đồng thời không tạo độ trễ trên đường đi của gói tin. Trọng tâm xuyên suốt báo cáo của nhóm là tìm hiểu cách Snort thế hệ mới (Snort 3) bóc tách lưu lượng HTTP và cách người quản trị viết rule sao cho chiếc camera ấy nhận diện đúng các đòn tấn công ứng dụng web phổ biến mà không bị lừa bởi các thủ thuật ngụy trang.</p>
+    </section>
+
+    <section id="luong-xu-ly">
+      <h2>Snort nhìn một request HTTP thế nào từ card mạng đến file log</h2>
+      <p class="lead-purpose">Phần này giải mã Chương 2 của báo cáo, giúp bạn hình dung hành trình một gói tin đi xuyên qua kiến trúc Snort 3 để hiểu vì sao công cụ này không chỉ đọc chuỗi ký tự thô trên dây mạng.</p>
+      <p>Nếu Snort chỉ đem từng gói tin rời rạc trên dây mạng ra tìm chữ như lệnh tìm kiếm văn bản thông thường, kẻ tấn công sẽ qua mặt nó trong vài giây. Họ chỉ việc chia câu lệnh tấn công làm hai gói tin TCP nhỏ, hoặc đổi ký tự dấu chấm thành mã phần trăm <code>%2e</code> là mọi phép so khớp chữ thô đều thất bại. Để chống lại điều đó, Snort 3 tổ chức một dây chuyền sơ chế nhiều trạm nối tiếp nhau trước khi đưa dữ liệu vào bộ máy xét rule.</p>
+
+      <div class="pipeline" aria-label="Sơ đồ luồng xử lý một request HTTP trong Snort 3">
+        <div class="pipe-step">
+          <div class="pipe-step-head">1. Thu nhận gói tin — DAQ (Data Acquisition)</div>
+          <p class="pipe-step-desc">Lớp tiếp nhận trung gian lấy gói tin thô từ card mạng hoặc từ file ghi lưu lượng (.pcap) rồi đưa vào lõi Snort.</p>
+        </div>
+        <div class="pipe-arrow" aria-hidden="true">↓</div>
+        <div class="pipe-step">
+          <div class="pipe-step-head">2. Giải mã và ghép luồng — Decoder &amp; Stream</div>
+          <p class="pipe-step-desc">Bóc tách các lớp vỏ Ethernet, IP, TCP; kiểm tra trạng thái bắt tay ba bước và ráp các mảnh TCP rời rạc thành một dòng dữ liệu liền mạch.</p>
+        </div>
+        <div class="pipe-arrow" aria-hidden="true">↓</div>
+        <div class="pipe-step">
+          <div class="pipe-step-head">3. Nhận diện và mổ xẻ giao thức — Wizard &amp; http_inspect</div>
+          <p class="pipe-step-desc">Nhận ra đây là lưu lượng HTTP bất kể chạy cổng nào, sau đó giải mã ký tự biến tấu, chuẩn hoá đường dẫn và chia request vào từng ngăn dữ liệu riêng (URI, tham số, header, body).</p>
+        </div>
+        <div class="pipe-arrow" aria-hidden="true">↓</div>
+        <div class="pipe-step">
+          <div class="pipe-step-head">4. Đối chiếu luật phát hiện — Detection Engine</div>
+          <p class="pipe-step-desc">Dùng màng lọc chuỗi nhanh để loại bỏ phần lớn lưu lượng sạch, chỉ giữ lại gói tin đáng ngờ để xét toàn bộ điều kiện chi tiết trong rule.</p>
+        </div>
+        <div class="pipe-arrow" aria-hidden="true">↓</div>
+        <div class="pipe-step">
+          <div class="pipe-step-head">5. Ghi nhận cảnh báo — Logger</div>
+          <p class="pipe-step-desc">Xuất bản tin cảnh báo kèm thời gian, địa chỉ IP, thông điệp rule ra màn hình hoặc file nhật ký để quản trị viên xử lý.</p>
+        </div>
+      </div>
+
+      <p>Hãy theo dấu một yêu cầu HTTP cụ thể đi từ trình duyệt của người dùng vào trang web. Ngay khi gói tin chạm card mạng, lớp <strong>DAQ</strong> đóng vai trò người gác cổng nhặt gói tin đưa vào bên trong, giúp Snort không phụ thuộc cứng vào hệ điều hành bên dưới. Bộ <strong>Decoder</strong> lập tức lột từng lớp phong bì mạng để biết gói tin đi từ IP nào tới IP nào, rồi giao cho bộ quản lý luồng <strong>Stream</strong> theo dõi phiên kết nối TCP và ghép các gói nhỏ liên tiếp lại thành một bản tin hoàn chỉnh.</p>
+      <p>Khi dòng dữ liệu đã liền mạch, các bộ thanh tra chuyên biệt gọi là <strong>Inspector</strong> bắt đầu vào cuộc. Trước tiên, bộ nhận diện giao thức (<em>wizard</em>) nhìn thẳng vào cấu trúc nội dung như chữ <code>GET /... HTTP/1.1</code> để khẳng định đây là giao thức HTTP dù máy chủ chạy ở cổng 80 hay cổng lạ 8080. Ngay lập tức, chuyên gia quan trọng nhất của cả báo cáo là <strong><code>http_inspect</code></strong> tiếp nhận bản tin: nó tách riêng phần đường dẫn URL, phần tiêu đề (header), phần tham số và phần thân (body), đồng thời giải mã các ký tự ngụy trang để xếp ngăn nắp vào từng vùng nhớ chuyên dụng gọi là <em>buffer</em>.</p>
+      <p>Dữ liệu đã phân loại sạch sẽ lúc này mới bước vào <strong>Detection Engine</strong> để so khớp với hàng trăm hoặc hàng nghìn rule, và nếu mọi điều kiện trong một rule đều thoả mãn, bộ <strong>Logger</strong> sẽ ghi ra cảnh báo. Chương 2 cũng chỉ rõ bước nhảy vọt từ Snort 2 lên Snort 3: trong khi Snort 2 xử lý gói tin đơn luồng, dùng file cấu hình văn bản cũ nặng nề và buộc người dùng tự khai báo cổng cho từng dịch vụ, thì Snort 3 chuyển sang kiến trúc đa luồng tận dụng nhiều nhân CPU, dùng ngôn ngữ Lua gọn gàng để cấu hình, tự nhận diện dịch vụ không lệ thuộc cổng và chuẩn hoá hệ thống buffer HTTP rõ ràng hơn hẳn. Chính bộ máy <code>http_inspect</code> ở Chương 2 là nền tảng giải thích kết quả thực nghiệm chọn buffer ở Chương 7 sau này.</p>
+    </section>
+
+    <section id="tinh-nang-va-https">
+      <h2>Điểm mạnh, giới hạn của Snort và khoảng mù trước HTTPS</h2>
+      <p class="lead-purpose">Phần này tóm lược Chương 3 của báo cáo, đặt Snort lên bàn cân thực tế để thấy rõ nó làm tốt việc gì, thua thiệt ở đâu so với các công cụ cùng họ và gặp rào cản gì trước lưu lượng web mã hoá.</p>
+      <p>Điểm mạnh nổi bật nhất của Snort là khả năng phát hiện dựa trên chữ ký (signature-based detection) cực kỳ minh bạch và linh hoạt. Quản trị viên có thể tận dụng kho rule khổng lồ do cộng đồng và nhóm Talos biên soạn cho các lỗ hổng đã biết, đồng thời tự viết thêm rule riêng chỉ trong vài dòng để canh gác đúng một đường dẫn hay một tham số đặc thù của trang web nội bộ. Nhờ kiến trúc mới của Snort 3, việc bóc tách tầng ứng dụng HTTP diễn ra sâu và chính xác mà vẫn tiết kiệm tài nguyên.</p>
+      <p>Tuy vậy, cơ chế dựa trên chữ ký cũng mang trong mình giới hạn tự nhiên: Snort chỉ bắt tốt những gì người viết rule đã mô tả được dấu hiệu. Trước các cuộc tấn công hoàn toàn mới (zero-day) chưa từng có mẫu nhận diện, hoặc các lỗi logic nghiệp vụ (như người dùng sửa mã đơn hàng để xem hoá đơn người khác nhưng cú pháp HTTP hoàn toàn hợp lệ), Snort gần như không thể tự phân biệt. Khi đặt cạnh hai công cụ nổi tiếng khác trong Chương 3, vị trí của Snort càng rõ: <strong>Suricata</strong> là đối thủ trực diện cùng trường phái dùng rule chữ ký và hỗ trợ đa luồng từ sớm, trong khi <strong>Zeek</strong> (trước đây là Bro) lại đi hướng khác hẳn—không thiên về bật còi báo động theo mẫu tấn công có sẵn mà chuyên ghi chép nhật ký hành vi của mọi giao thức mạng để phục vụ điều tra sâu.</p>
+      <p>Thách thức lớn nhất đối với Snort khi bảo vệ hệ thống web hiện đại nằm ở sự khác biệt giữa <strong>HTTP và HTTPS</strong>. Với HTTP thuần, toàn bộ đường dẫn URL, cookie và dữ liệu biểu mẫu đi trên dây mạng dưới dạng chữ rõ nên <code>http_inspect</code> đọc được trọn vẹn. Nhưng khi trang web bật HTTPS, lớp bảo mật TLS mã hoá kín toàn bộ phần nội dung ứng dụng đó từ trình duyệt tới máy chủ. Ngồi nghe giữa đường truyền HTTPS, Snort vẫn thấy gói tin chạy qua nhưng phần tải tin (payload) bên trong chỉ còn là chuỗi byte ngẫu nhiên vô nghĩa, khiến mọi rule dò tìm câu lệnh tấn công web đều bị "mù" hoàn toàn.</p>
+      <p>Nếu bắt buộc phải đặt Snort trên đoạn mạng đang mã hoá TLS, khả năng quan sát của nó co lại chỉ còn phần vỏ bắt tay ban đầu chưa mã hoá, chẳng hạn dùng tuỳ chọn <code>ssl_state:client_hello</code> để biết vừa có một phiên TLS khởi tạo. Dấu hiệu vỏ ngoài này không thể cho biết bên trong phiên kết nối ấy người dùng đang đọc tin tức hay đang chèn mã độc SQL. Vì thế, giải pháp kiến trúc chuẩn trong thực tế—và cũng được nhóm dựng lại ở Chương 7—là đặt một <strong>reverse proxy</strong> ở cửa ngõ để nhận kết nối HTTPS, giải mã xong rồi chuyển tiếp dưới dạng HTTP thuần vào mạng nội bộ cho máy chủ web; Snort sẽ ngồi lắng nghe ở đoạn sau proxy này để đọc lại toàn bộ nội dung rõ.</p>
+      <p>Cách đặt sau proxy nảy sinh một chi tiết kỹ thuật rất thú vị: lúc này mọi gói tin đi vào máy chủ web đều mang địa chỉ IP nguồn của chính con proxy chứ không còn là IP của kẻ tấn công ngoài Internet. May mắn là proxy thường ghi lại IP thật của khách vào một dòng tiêu đề HTTP như <code>X-Forwarded-For</code>. Snort 3 cung cấp cơ chế <code>http_true_ip</code> để tự động trích địa chỉ gốc ấy ra khỏi header, giúp hệ thống vừa nhìn thấu nội dung sau giải mã vừa chỉ mặt đúng địa chỉ IP thật sự phát động cuộc tấn công.</p>
+    </section>
+
+    <section id="cai-dat-cau-hinh">
+      <h2>Dựng Snort 3 từ mã nguồn và cái bẫy cấu hình làm mất trắng cảnh báo</h2>
+      <p class="lead-purpose">Phần này kết nối Chương 4 (cài đặt) và Chương 5 (cấu hình), giải thích mối quan hệ giữa các thành phần khi dựng hệ thống và lý do một sai sót nhỏ trong file cấu hình có thể vô hiệu hoá rule dù không báo lỗi.</p>
+      <p>Ở Chương 4, thay vì cài gói dựng sẵn thường bị cũ phiên bản, nhóm biên dịch Snort 3 trực tiếp từ mã nguồn trên Linux để kiểm soát trọn vẹn các tính năng. Điểm mấu chốt cần hiểu trong quy trình này là vì sao phải biên dịch thư viện <strong>LibDAQ</strong> trước rồi mới biên dịch Snort 3. Như đã thấy ở sơ đồ kiến trúc Chương 2, lõi Snort không tự thò tay xuống card mạng của hệ điều hành mà nhận gói tin hoàn toàn qua lớp DAQ; nếu thiếu LibDAQ hoặc trỏ sai đường dẫn thư viện động sau khi biên dịch, Snort sẽ không tìm thấy module thu nhận gói tin lúc khởi chạy. Khi vượt qua bước kiểm tra phiên bản và chạy lệnh thử cấu hình báo thành công, phần khung xương coi như hoàn tất.</p>
+      <p>Bước sang Chương 5, toàn bộ hành vi của Snort 3 được điều khiển bởi file cấu hình trung tâm <code>snort.lua</code>. Khác với tệp văn bản phẳng rối rắm của thế hệ cũ, <code>snort.lua</code> thực chất là một kịch bản ngôn ngữ Lua sạch sẽ, nơi quản trị viên khai báo bốn nhóm thông tin cốt lõi: dải mạng cần bảo vệ, các bộ thanh tra giao thức (như bật <code>http_inspect</code>), đường dẫn tới file chứa luật phát hiện (thường là <code>local.rules</code> cho các rule tự viết) và định dạng xuất cảnh báo (chẳng hạn kiểu <code>alert_fast</code> gọn một dòng mỗi sự kiện để dễ theo dõi trực tiếp, bên cạnh chế độ đọc lại từ file <code>.pcap</code> hoặc nghe trực tiếp trên card mạng).</p>
+      <p>Hai biến mạng quan trọng bậc nhất trong <code>snort.lua</code> là <code>HOME_NET</code> (địa chỉ IP hoặc dải mạng của máy chủ mình cần bảo vệ, như máy chạy ứng dụng web) và <code>EXTERNAL_NET</code> (mạng bên ngoài, nơi lưu lượng khách hoặc kẻ tấn công đi tới). Với người mới làm quen, đây chỉ giống hai dòng khai báo thủ tục. Nhưng thực tế, hai biến này quyết định trực tiếp việc các rule viết theo phong cách truyền thống có bao giờ được kích hoạt hay không.</p>
+
+      <div class="callout">
+        <strong>Vì sao cấu hình sai nguy hiểm hơn lỗi cú pháp?</strong>
+        Nếu bạn gõ sai dấu chấm phẩy trong rule, Snort sẽ báo lỗi đỏ và từ chối chạy ngay lập tức nên bạn biết mà sửa. Ngược lại, nếu bạn đặt sai dải IP cho <code>HOME_NET</code> hoặc đặt <code>EXTERNAL_NET = "!$HOME_NET"</code> trong khi máy tấn công thử nghiệm lại nằm chung một dải mạng nội bộ với máy chủ web, Snort vẫn khởi động êm ru. Khi đòn tấn công ập tới, những rule kiểm tra điều kiện "từ <code>$EXTERNAL_NET</code> gửi vào <code>$HOME_NET</code>" sẽ thấy địa chỉ IP không khớp nên lặng lẽ bỏ qua gói tin, làm mất trắng cảnh báo dù cuộc tấn công diễn ra thật 100%.
+      </div>
+
+      <p>Nhận xét sống còn ở Chương 5 này không nằm trên giấy mà được nhóm đem ra dựng thành một kịch bản đối chứng riêng trong Chương 7. Hiểu rõ mối liên hệ giữa biến mạng trong <code>snort.lua</code> và phần đầu của mỗi rule cũng chính là cây cầu tự nhiên dẫn sang Chương 6 về nghệ thuật viết rule trong Snort 3.</p>
+    </section>
+
+    <section id="ngon-ngu-rule">
+      <h2>Ngôn ngữ của rule: bộ đệm dính, chuẩn hoá URL, lọc nhanh và đếm ngưỡng</h2>
+      <p class="lead-purpose">Phần này giải thích trọn vẹn Chương 6—trái tim kỹ thuật của báo cáo—nơi quy tụ mọi khái niệm quyết định một rule bắt trúng hay để lọt đòn tấn công web.</p>
+      <p>Mỗi rule trong Snort là một câu mệnh đề điều kiện: nếu gói tin thoả mãn tất cả dấu hiệu liệt kê thì thực hiện hành động tương ứng. Một rule luôn gồm hai nửa là phần đầu (header) đứng ngoài ngoặc đơn và phần tuỳ chọn chi tiết đứng trong ngoặc đơn. Hãy nhìn vào một ví dụ rule Snort 3 rất ngắn dùng để bắt tấn công SQL Injection cơ bản:</p>
+
+      <pre class="rule-box">alert http ( msg:"SQLi tren URI"; flow:to_server,established; http_uri; content:"UNION SELECT",fast_pattern,nocase; sid:1000100; rev:1; )</pre>
+
+      <p>Ngay ở phần đầu <code>alert http</code>, bạn đã thấy triết lý thiết kế mới của Snort 3 gọi là <strong>rule theo dịch vụ</strong>. Ở kiểu viết cũ (<code>alert tcp $EXTERNAL_NET any -&gt; $HOME_NET 80</code>), rule bị trói cứng vào biến mạng và cổng số 80; chỉ cần quản trị viên chuyển web sang cổng 8080 hoặc khai báo lệch <code>HOME_NET</code> là rule tê liệt. Ngược lại, khi viết ngắn gọn <code>alert http</code>, Snort giao quyền nhận diện cho bộ thanh tra giao thức: hễ luồng dữ liệu thực sự nói chuyện bằng HTTP ở bất kỳ cổng nào và giữa bất kỳ IP nào trên đường mạng đang giám sát, rule đều vào cuộc xét duyệt. Bên trong ngoặc đơn, <code>msg</code> là dòng chữ sẽ in ra log khi nổ cảnh báo, còn cặp <code>sid</code> (mã số định danh riêng, từ 1.000.000 trở lên dành cho rule tự viết) và <code>rev</code> (số lần sửa đổi phiên bản) giúp quản lý lịch sử tinh chỉnh rule.</p>
+
+      <h3>Hướng luồng dữ liệu với <code>flow</code></h3>
+      <p>Giao tiếp web luôn có hai chiều: trình duyệt gửi yêu cầu lên máy chủ và máy chủ trả kết quả về trình duyệt. Tuỳ chọn <code>flow:to_server,established</code> ra lệnh cho Snort chỉ xét các gói tin đi theo chiều từ khách gửi lên máy chủ (<code>to_server</code>) trên những kết nối TCP đã hoàn tất bắt tay ba bước (<code>established</code>). Nhờ vậy, Snort không tốn công quét chiều dữ liệu trả về vô ích và không bị đánh lừa bởi các gói tin giả mạo chưa từng thiết lập phiên thật. Ngược lại, khi cần đọc phản hồi của máy chủ web—như xem trang web có trả về dòng chữ báo sai mật khẩu hay không—ta chỉ cần đổi thành <code>flow:to_client,established</code>.</p>
+
+      <h3>Sticky buffer (bộ đệm "dính") và câu chuyện chuẩn hoá URL</h3>
+      <p>Khái niệm quan trọng nhất xuyên suốt báo cáo chính là <strong>sticky buffer</strong>, dịch nôm na là bộ đệm "dính". Khi <code>http_inspect</code> mổ xẻ một bản tin HTTP xong, nó chia các thành phần vào từng ngăn riêng. Khi bạn viết từ khoá tên ngăn như <code>http_uri;</code> vào rule, giống như bạn đặt chiếc kính lúp của Snort cố định vào đúng ngăn đường dẫn URL đó. Gọi là "dính" vì mọi lệnh tìm kiếm <code>content</code> hay biểu thức chính quy viết phía sau nó sẽ tự động bám chặt và chỉ lục tìm bên trong ngăn ấy, cho tới khi nào bạn gọi tên một sticky buffer khác mới chuyển chỗ.</p>
+      <p>Nhưng vì sao chỉ riêng đường dẫn URL mà Snort 3 lại sinh ra tới ba buffer khác nhau là <code>http_raw_uri</code>, <code>http_decoded_uri</code> và <code>http_uri</code>? Câu trả lời nằm ở hai bước <strong>chuẩn hoá URL</strong> của <code>http_inspect</code>: bước một là giải mã các ký tự phần trăm (ví dụ đổi <code>%2e</code> thành dấu chấm <code>.</code> và <code>%2f</code> thành dấu gạch chéo <code>/</code>), bước hai là rút gọn các cụm lùi thư mục lòng vòng <code>../</code> về đúng đường dẫn thực chất cuối cùng. Ví dụ kẻ tấn công gửi đường dẫn <code>/dvwa/hackable/%2e%2e%2fconfig/</code> lên máy chủ:</p>
+      <p>Ở ngăn <strong><code>http_raw_uri</code></strong>, Snort giữ nguyên chuỗi thô y hệt lúc trình duyệt gửi đi là <code>/dvwa/hackable/%2e%2e%2fconfig/</code>. Sang ngăn <strong><code>http_decoded_uri</code></strong>, bước giải mã phần trăm đã chạy xong nhưng chưa rút gọn thư mục, nên chuỗi lúc này là <code>/dvwa/hackable/../config/</code>. Cuối cùng, ở ngăn <strong><code>http_uri</code></strong> (đã chuẩn hoá trọn vẹn), cụm <code>hackable/../</code> bị triệt tiêu để lộ ra đích đến thật sự là <code>/dvwa/config/</code>. Hiểu ba trạng thái này sẽ thấy ngay: nếu muốn canh gác thư mục cấm <code>/dvwa/config/</code> thì phải dùng <code>http_uri</code> để không bị lừa bởi trò chèn thư mục giả; nhưng nếu muốn bắt chính hành vi leo thư mục bằng dấu hiệu <code>"../"</code> thì bắt buộc phải chọn <code>http_decoded_uri</code>—vì ở bản thô chuỗi vẫn đang là <code>%2e%2e%2f</code> nên tìm <code>"../"</code> sẽ trượt, còn sang <code>http_uri</code> thì dấu vết <code>../</code> đã bị rút gọn biến mất từ trước rồi.</p>
+      <p>Bên cạnh nhóm đường dẫn URL, Chương 6 và Chương 7 còn khai thác hai sticky buffer cực kỳ đắt giá khác. Thứ nhất là <strong><code>http_param</code></strong> (ví dụ <code>http_param:"id"</code>), giúp bóc đúng giá trị của tham số mang tên <code>id</code> ra để kiểm tra, bất kể người gửi truyền nó trên thanh địa chỉ (phương thức GET) hay giấu trong thân biểu mẫu (phương thức POST). Thứ hai là <strong><code>file_data</code></strong>, trỏ thẳng vào phần nội dung tệp hoặc mã HTML mà máy chủ web trả về cho trình duyệt sau khi đã giải nén.</p>
+
+      <h3>Màng lọc tốc độ cao <code>fast_pattern</code>, <code>nocase</code> và <code>pcre</code></h3>
+      <p>Trong thực tế, một hệ thống IDS phải gánh hàng nghìn rule cùng lúc; nếu gói tin nào đi qua cũng bị đem ra thử tuần tự từng rule từ đầu tới cuối thì mạng sẽ nghẽn ngay. Cơ chế <strong><code>fast_pattern</code></strong> giải quyết bài toán hiệu năng này bằng cách chọn ra một chuỗi ký tự cố định đặc trưng nhất trong rule làm "màng lọc sơ loại". Snort gom tất cả chuỗi sơ loại của hàng nghìn rule vào một bộ máy quét song song chạy đúng một lượt duy nhất: gói tin nào không chứa chuỗi sơ loại sẽ bị loại ngay lập tức, chỉ những gói chứa chuỗi trùng khớp mới bị đưa vào xét toàn bộ các điều kiện phức tạp còn lại. Một lưu ý kỹ thuật rất quan trọng của Snort 3 mà bài lab đụng tới là buffer <code>http_param</code> <strong>không dùng làm <code>fast_pattern</code> được</strong>, nên khi chuyển sang bắt theo từng tham số, người viết không gắn cờ này vào chuỗi nằm trong <code>http_param</code>.</p>
+      <p>Để xử lý các biến tấu chữ nghĩa của kẻ tấn công, Snort kết hợp <code>nocase</code> và <code>pcre</code>. Cờ <code>nocase</code> bỏ qua sự khác biệt chữ hoa chữ thường, giúp một mẫu <code>"UNION SELECT"</code> bắt gọn cả <code>union select</code> lẫn <code>UnIoN sElEcT</code>. Khi kẻ tấn công khôn ngoan hơn, chèn bình luận rỗng kiểu <code>UNION/**/SELECT</code> hoặc thay đổi số lượng khoảng trắng khiến phép tìm chuỗi cố định <code>content</code> bó tay, ta mới dùng tới <strong><code>pcre</code></strong> (biểu thức chính quy) để mô tả khuôn mẫu linh hoạt. Do biểu thức chính quy tốn nhiều sức tính toán CPU hơn tìm chuỗi thường, nguyên tắc viết rule tốt luôn là khoanh vùng hẹp bằng sticky buffer hoặc chuỗi cố định trước rồi mới gọi <code>pcre</code> kiểm tra tinh ở bước cuối.</p>
+
+      <h3>Đếm tần suất theo thời gian với <code>detection_filter</code></h3>
+      <p>Không phải hành vi tấn công nào cũng lộ diện chỉ trong một gói tin đơn lẻ; tấn công dò mật khẩu (brute-force) có từng yêu cầu đăng nhập nhìn giống hệt một người dùng bình thường vô tình gõ nhầm phím. Để bắt hành vi lặp lại bất thường theo thời gian, Snort cung cấp <strong><code>detection_filter: track by_src, count N, seconds M</code></strong>. Tuỳ chọn này yêu cầu Snort đếm số lần rule khớp điều kiện trong vòng <code>M</code> giây, gom nhóm theo địa chỉ nguồn gửi tới (<code>by_src</code>) hoặc theo địa chỉ đích nhận về (<code>by_dst</code>). Chỉ khi số lần chạm ngưỡng vượt quá <code>N</code> trong khung thời gian ngắn đó, cảnh báo mới phát nổ—vừa bắt chính xác công cụ rà quét mật khẩu tự động, vừa không báo nhầm người dùng thật gõ sai đôi ba lần.</p>
+    </section>
+
+    <section id="kich-ban-thuc-nghiem">
+      <h2>Bảy phép thử trên DVWA và điều mỗi kịch bản chứng minh</h2>
+      <p class="lead-purpose">Phần này đi sâu vào Chương 7 của báo cáo, giải thích môi trường thực nghiệm trên ứng dụng DVWA cùng Snort 3.13.3.0 và chỉ rõ mỗi kịch bản tấn công được thiết kế để kiểm chứng mệnh đề lý thuyết nào.</p>
+      <p>Để thử lửa toàn bộ kiến thức từ Chương 2 đến Chương 6 một cách an toàn và hợp pháp, nhóm dựng phòng lab gồm máy chủ chạy <strong>DVWA</strong> (Damn Vulnerable Web Application — ứng dụng web PHP/MySQL chứa sẵn các lỗ hổng kinh điển phục vụ học tập) được giám sát bởi <strong>Snort 3.13.3.0</strong>. Điểm hay nhất của Chương 7 không nằm ở chỗ "bắn tấn công thấy nổ dòng chữ alert là xong", mà nằm ở cách nhóm cố tình đóng vai kẻ tấn công tìm đường lách qua rule bản đầu, từ đó buộc người phòng thủ phải nâng cấp lên rule bản thứ hai chặt chẽ hơn.</p>
+
+      <div class="lab-card">
+        <span class="proof-tag">Chứng minh Chương 2 &amp; Chương 6 · Chuẩn hoá URL hai bước</span>
+        <h3>Phép thử 1: Đặt ba buffer URL cạnh nhau trước cùng dấu hiệu <code>../</code></h3>
+        <p>Nhóm viết ba rule song song cùng tìm đúng chuỗi <code>content:"../"</code> nhưng đặt lần lượt vào <code>http_raw_uri</code>, <code>http_decoded_uri</code> và <code>http_uri</code>, sau đó gửi lên hai yêu cầu: một đường dẫn gõ thẳng <code>../</code> và một đường dẫn mã hoá thành <code>%2e%2e%2f</code>.</p>
+        <table class="compare-table" aria-label="So sánh kết quả bắt dấu hiệu leo thư mục của ba buffer URL">
+          <thead>
+            <tr>
+              <th>Sticky Buffer sử dụng</th>
+              <th>Gửi thẳng <code>../</code></th>
+              <th>Mã hoá <code>%2e%2e%2f</code></th>
+              <th>Giải thích bản chất bên trong <code>http_inspect</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Sticky Buffer"><code>http_raw_uri</code></td>
+              <td data-label="Gửi thẳng ../">Bắt được</td>
+              <td data-label="Mã hoá %2e%2e%2f">Trượt</td>
+              <td data-label="Bản chất">Giữ nguyên chuỗi thô trên mạng nên không nhận ra <code>%2e%2e%2f</code> chính là <code>../</code>.</td>
+            </tr>
+            <tr>
+              <td data-label="Sticky Buffer"><code>http_decoded_uri</code></td>
+              <td data-label="Gửi thẳng ../">Bắt được</td>
+              <td data-label="Mã hoá %2e%2e%2f">Bắt được</td>
+              <td data-label="Bản chất">Đã giải mã <code>%2e%2e%2f</code> thành <code>../</code> nhưng chưa gộp thư mục nên giữ trọn tang chứng.</td>
+            </tr>
+            <tr>
+              <td data-label="Sticky Buffer"><code>http_uri</code></td>
+              <td data-label="Gửi thẳng ../">Trượt (khi bị rút gọn)</td>
+              <td data-label="Mã hoá %2e%2e%2f">Trượt (khi bị rút gọn)</td>
+              <td data-label="Bản chất">Bước chuẩn hoá cuối đã rút gọn mất cụm <code>thư_mục/../</code> trước khi rule kịp dò tìm.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Thực nghiệm ngắn này biến lý thuyết trừu tượng về chuẩn hoá URL thành bằng chứng trực quan: cú pháp rule hoàn toàn đúng nhưng đặt nhầm ngăn dữ liệu thì hệ thống phòng thủ vẫn thủng lưới.</p>
+      </div>
+
+      <div class="lab-card">
+        <span class="proof-tag">Chứng minh Chương 6 · Từ chuỗi tĩnh trên URI tới <code>http_param</code> + <code>pcre</code></span>
+        <h3>Phép thử 2: SQL Injection và cuộc rượt đuổi giữa né tránh với sửa rule</h3>
+        <p>Ở phiên bản đầu tiên, rule dùng <code>http_uri</code> kết hợp <code>content:"UNION SELECT",fast_pattern,nocase</code>. Khi gửi câu khai thác SQL Injection thông thường qua thanh địa chỉ DVWA, cảnh báo nổ ngay lập tức. Tuy nhiên, chỉ cần kẻ tấn công đổi khoảng trắng thành cặp chú thích rỗng của SQL là <code>UNION/**/SELECT</code>, hoặc chuyển biểu mẫu sang gửi bằng phương thức POST (đẩy tham số xuống phần thân request thay vì để trên URL), rule bản 1 câm lặng hoàn toàn.</p>
+        <p>Để bịt cả hai kẽ hở cùng lúc, rule bản 2 bỏ <code>http_uri</code> để chuyển sang <code>http_param:"id"</code> và thay phép tìm chữ cứng bằng biểu thức chính quy <code>pcre</code> cho phép giữa chữ <code>UNION</code> và <code>SELECT</code> có thể là khoảng trắng hoặc khối chú thích <code>/*...*/</code> bất kỳ. Nhờ <code>http_param:"id"</code> tự động trích giá trị tham số ở cả GET lẫn POST (và tuân thủ đúng quy tắc không ép <code>fast_pattern</code> lên <code>http_param</code>), cả đòn chèn comment lẫn đòn giấu trong POST đều bị bắt gọn.</p>
+      </div>
+
+      <div class="lab-card">
+        <span class="proof-tag">Chứng minh Chương 6 · Phối hợp bắt hành vi và bắt tài nguyên đích</span>
+        <h3>Phép thử 3: Path Traversal không chỉ có dấu lùi thư mục</h3>
+        <p>Từ kết quả của phép thử so sánh buffer, rule Path Traversal bản 1 chọn <code>http_decoded_uri</code> để dò chuỗi <code>"../"</code>, nhờ đó chặn đứng cả đường dẫn leo thư mục thường lẫn bản mã hoá <code>%2e%2e%2f</code> trên module File Inclusion của DVWA. Nhưng nhóm đặt tiếp câu hỏi: điều gì xảy ra nếu lỗ hổng ứng dụng cho phép kẻ tấn công truyền thẳng đường dẫn tuyệt đối như <code>?page=/etc/passwd</code> mà không cần gõ một dấu <code>../</code> nào?</p>
+        <p>Tình huống ấy khiến rule bản 1 bỏ lọt vì không hề có hành vi lùi thư mục xuất hiện. Do đó, nhóm bổ sung lớp rule thứ hai nhắm trực diện vào tên tệp hệ thống nhạy cảm như <code>"/etc/passwd"</code> trên vùng URL đã giải mã. Cặp rule này minh hoạ tư duy phòng thủ nhiều lớp trong viết rule thực tế: một lớp bắt động tác leo trèo bất thường, một lớp canh giữ thẳng các tài sản nhạy cảm không bao giờ được phép xuất hiện trong tham số web.</p>
+      </div>
+
+      <div class="lab-card">
+        <span class="proof-tag">Chứng minh Chương 3 &amp; Chương 6 · Hạn chế tự nhiên của rule chữ ký quá hẹp</span>
+        <h3>Phép thử 4: XSS và bài học về cảm giác an toàn giả tạo</h3>
+        <p>Khi kiểm thử lỗ hổng Cross-Site Scripting (XSS) trên DVWA, rule bản 1 được viết theo cách trực giác nhất: tìm chuỗi thẻ mở <code>&lt;script&gt;</code> kèm cờ <code>nocase</code>. Với câu thử nghiệm sách giáo khoa <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>, Snort bắt trúng dễ dàng, dễ khiến người mới viết rule tưởng mình đã bảo vệ xong chức năng bình luận.</p>
+        <p>Ngay bước kế tiếp, nhóm giữ nguyên mục tiêu thực thi mã JavaScript trên trình duyệt nạn nhân nhưng đổi sang thẻ ảnh lỗi <code>&lt;img src=x onerror=alert(1)&gt;</code>. Vì không chứa chữ <code>&lt;script&gt;</code> nào, gói tin đi lọt mà không kích hoạt bất kỳ cảnh báo nào. Kịch bản XSS này minh chứng sống động cho hạn chế đã nêu ở Chương 3: ngôn ngữ HTML và JavaScript có hàng chục thẻ cùng thuộc tính sự kiện (<code>onerror</code>, <code>onload</code>, <code>javascript:</code>) khác nhau, nên một rule chữ ký viết quá hẹp là một rule yếu, buộc người vận hành phải mở rộng mẫu <code>pcre</code> và kiểm thử lặp đi lặp lại.</p>
+      </div>
+
+      <div class="lab-card">
+        <span class="proof-tag">Chứng minh Chương 6 · <code>detection_filter</code>, đảo chiều <code>flow</code> và <code>file_data</code></span>
+        <h3>Phép thử 5: Brute-force và nghệ thuật đếm đúng những lần sai mật khẩu</h3>
+        <p>Để phát hiện công cụ dò mật khẩu tự động bắn liên tiếp vào trang đăng nhập DVWA, rule bản 1 theo dõi chiều gửi lên (<code>flow:to_server,established</code>), bắt đường dẫn đăng nhập và gắn <code>detection_filter: track by_src, count 5, seconds 30</code>. Rule này báo động được khi bị tấn công nhanh, nhưng lại bộc lộ điểm yếu lớn: một người dùng bình thường bấm tải lại trang đăng nhập nhiều lần hoặc đăng nhập đúng liên tiếp cũng bị tính gộp vào bộ đếm và gây báo động giả.</p>
+        <p>Rule bản 2 xoay hẳn góc quan sát 180 độ sang chiều máy chủ trả lời về (<code>flow:to_client,established</code>), nhảy vào sticky buffer <code>file_data</code> để tìm đúng dòng thông báo thất bại <code>"Username and/or password incorrect"</code> trong mã HTML phản hồi. Đặc biệt, bộ đếm lúc này phải đổi từ <code>by_src</code> sang <strong><code>track by_dst</code></strong>—bởi ở chiều phản hồi từ máy chủ trả về cho khách, địa chỉ IP của máy đang dò mật khẩu nằm ở vị trí người nhận (destination) chứ không phải người gửi! Sự kết hợp tinh tế này giúp Snort chỉ đếm đúng những lần đoán mật khẩu sai thực sự.</p>
+      </div>
+
+      <div class="lab-card">
+        <span class="proof-tag">Chứng minh Chương 3 · Khoảng mù TLS, reverse proxy và <code>http_true_ip</code></span>
+        <h3>Phép thử 6: Bật HTTPS để thấy Snort "mù" payload và cách mở lại tầm nhìn</h3>
+        <p>Sau khi toàn bộ bộ rule SQLi, Path Traversal và XSS đã hoạt động trơn tru trên HTTP, nhóm chuyển kết nối truy cập trang web sang giao thức mã hoá HTTPS rồi bắn lại y hệt các câu tấn công ban nãy. Kết quả đúng như phân tích lý thuyết ở Chương 3: không một cảnh báo payload nào xuất hiện nữa vì toàn bộ URI và tham số đã biến thành bản mã TLS trên đường truyền; nếu viết thêm rule dùng <code>ssl_state:client_hello</code>, Snort cũng chỉ báo được rằng vừa có một phiên TLS mở ra chứ hoàn toàn mù tịt trước đòn tấn công bên trong.</p>
+        <p>Tiếp đó, nhóm dựng một reverse proxy đứng trước nhận HTTPS từ trình duyệt, giải mã và chuyển tiếp lưu lượng HTTP rõ vào máy chủ DVWA bên trong, đồng thời đặt Snort nghe ở chặng nội bộ sau proxy. Ngay lập tức, toàn bộ bộ rule bắt SQLi và XSS sống dậy và nổ cảnh báo chính xác. Bằng việc bật đọc header chuyển tiếp và kiểm tra <code>http_true_ip</code>, Snort ghi nhận được đúng địa chỉ IP thật của máy tấn công thay vì đổ lỗi nhầm cho địa chỉ IP của con proxy đứng giữa.</p>
+      </div>
+
+      <div class="lab-card">
+        <span class="proof-tag">Chứng minh Chương 5 &amp; Chương 6 · Độ bền của rule dịch vụ trước lỗi biến mạng</span>
+        <h3>Phép thử 7: Cố tình đặt sai <code>HOME_NET</code> để đối chiếu hai thế hệ rule</h3>
+        <p>Trong phép thử khép lại Chương 7, nhóm đặt hai rule bắt cùng một dấu hiệu tấn công nằm cạnh nhau: một rule viết theo lối truyền thống <code>alert tcp $EXTERNAL_NET any -&gt; $HOME_NET 80 (...)</code> và một rule viết theo lối dịch vụ Snort 3 <code>alert http (...)</code>. Khi cố tình sửa biến <code>HOME_NET</code> trong <code>snort.lua</code> lệch sang một dải mạng khác không chứa máy chủ DVWA rồi phát động tấn công, rule truyền thống im bặt hoàn toàn, trong khi rule dịch vụ <code>alert http</code> vẫn phát cảnh báo không sót phát nào. Phép thử chứng minh trọn vẹn cảnh báo ở Chương 5 rằng cấu hình biến mạng sai có thể âm thầm vô hiệu hoá cả một dàn rule cũ mà không để lại một dòng báo lỗi khởi động nào.</p>
+      </div>
+    </section>
+
+    <section id="ket-noi-ly-thuyet-lab">
+      <h2>Sợi chỉ nối tám chương: bản đồ ghép lý thuyết với thực nghiệm</h2>
+      <p class="lead-purpose">Phần này đặt toàn bộ báo cáo lên một bảng quy chiếu gọn để bạn thấy rõ từng chương lý thuyết đã chuẩn bị mảnh ghép nào cho phòng lab thực hành.</p>
+      <p>Khi nhìn lùi lại một bước, bạn sẽ nhận ra báo cáo không có chương nào đứng thừa. Mỗi khái niệm khô khan ở nửa đầu tài liệu đều được cài cắm để giải thích cho một hiện tượng bắt được hoặc bắt trượt ở nửa sau:</p>
+
+      <table class="compare-table" aria-label="Bảng đối chiếu mối liên hệ giữa các chương lý thuyết và kịch bản thực nghiệm">
+        <thead>
+          <tr>
+            <th>Mảng lý thuyết trong báo cáo</th>
+            <th>Điểm cốt lõi cần nắm</th>
+            <th>Được chứng minh ở thực nghiệm Chương 7</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Mảng lý thuyết">Chương 1 &amp; 2: Vai trò IDS, kiến trúc DAQ, Stream và <code>http_inspect</code></td>
+            <td data-label="Điểm cốt lõi">Snort nghe thụ động, ghép luồng TCP và chuẩn hoá URL qua hai bước giải mã phần trăm rồi rút gọn <code>../</code>.</td>
+            <td data-label="Thực nghiệm chứng minh">Phép thử so sánh 3 buffer (<code>http_raw_uri</code>, <code>http_decoded_uri</code>, <code>http_uri</code>) cho kết quả bắt/trượt khác hẳn nhau trên cùng một payload.</td>
+          </tr>
+          <tr>
+            <td data-label="Mảng lý thuyết">Chương 3: Giới hạn chữ ký và bài toán HTTP so với HTTPS</td>
+            <td data-label="Điểm cốt lõi">Rule hẹp dễ bị lách bằng cú pháp khác; mã hoá TLS che kín payload tầng ứng dụng.</td>
+            <td data-label="Thực nghiệm chứng minh">XSS biến thể <code>&lt;img onerror=...&gt;</code> lách qua rule <code>&lt;script&gt;</code>; bật HTTPS làm tắt toàn bộ alert cho tới khi đặt sau reverse proxy kèm <code>http_true_ip</code>.</td>
+          </tr>
+          <tr>
+            <td data-label="Mảng lý thuyết">Chương 4 &amp; 5: Biên dịch LibDAQ/Snort 3 và cấu hình <code>snort.lua</code></td>
+            <td data-label="Điểm cốt lõi">LibDAQ cấp gói tin cho lõi; biến <code>HOME_NET</code>/<code>EXTERNAL_NET</code> chi phối điều kiện khớp địa chỉ của rule truyền thống.</td>
+            <td data-label="Thực nghiệm chứng minh">Kịch bản cố tình đặt lệch <code>HOME_NET</code> làm rule buộc IP/cổng mất sạch cảnh báo, còn rule dịch vụ <code>alert http</code> vẫn bắt trúng.</td>
+          </tr>
+          <tr>
+            <td data-label="Mảng lý thuyết">Chương 6: Sticky buffer tham số, <code>fast_pattern</code>, <code>pcre</code> và <code>detection_filter</code></td>
+            <td data-label="Điểm cốt lõi">Khoanh đúng vùng dữ liệu (<code>http_param</code>, <code>file_data</code>), lọc sơ loại nhanh, khớp mẫu linh hoạt và đếm ngưỡng theo chiều luồng.</td>
+            <td data-label="Thực nghiệm chứng minh">SQLi bản 2 bắt cả POST lẫn <code>/**/</code>; Path Traversal bắt thêm <code>/etc/passwd</code>; Brute-force bản 2 đếm thông báo sai mật khẩu ở chiều <code>to_client</code> với <code>by_dst</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>Nhờ sợi dây liên kết này, khi thuyết trình hay vấn đáp, bất kỳ câu hỏi nào bắt đầu từ lý thuyết ("Sticky buffer dùng làm gì?") cũng có thể trả lời kèm ngay bằng chứng ở phòng lab ("Ở bài Path Traversal, chọn sai buffer làm trượt ngay mã <code>%2e%2e%2f</code>"), và ngược lại mọi thao tác trong lab đều có gốc rễ kiến trúc vững chắc chống lưng.</p>
+    </section>
+
+    <section id="ket-luan">
+      <h2>Nhìn lại toàn bài: ba nhận thức đọng lại sau báo cáo</h2>
+      <p class="lead-purpose">Phần kết này đúc rút tinh thần của Chương 8, gói lại ba bài học thực chiến lớn nhất mà đề tài Snort IDS mang lại cho người học bảo mật web.</p>
+      <p>Bài học đầu tiên là một hệ thống IDS hiệu quả không nằm ở việc cài phần mềm xong rồi bật lên để đó, mà nằm ở sự ăn khớp giữa kiến trúc mạng, cấu hình và vị trí đặt cảm biến. Đặt Snort sai chỗ trước luồng HTTPS chưa giải mã, hoặc khai báo sai biến <code>HOME_NET</code> trong <code>snort.lua</code>, sẽ biến một công cụ mạnh thành chiếc camera quay vào bức tường tối mà người quản trị vẫn yên tâm tưởng hệ thống đang an toàn.</p>
+      <p>Bài học thứ hai là hiểu cách công cụ nhìn dữ liệu quan trọng hơn thuộc lòng cú pháp. Trong Snort 3, việc nắm vững cơ chế chuẩn hoá của <code>http_inspect</code> để chọn đúng sticky buffer—khi nào cần bản đã giải mã <code>http_decoded_uri</code>, khi nào cần tham số <code>http_param</code>, khi nào cần đọc ngược phản hồi máy chủ ở <code>file_data</code>—chính là ranh giới giữa một rule bắt được tấn công thật và một rule chỉ bắt được ví dụ mẫu.</p>
+      <p>Cuối cùng, viết rule phát hiện xâm nhập là một vòng lặp tiến hoá liên tục chứ không phải công việc làm một lần là xong. Qua từng kịch bản SQL Injection, Path Traversal, XSS và Brute-force từ bản 1 lên bản 2, báo cáo cho thấy người phòng thủ luôn phải tự thử đóng vai kẻ tấn công tìm cách lách luật của chính mình, từ đó nới đúng chỗ quá hẹp, siết đúng chỗ báo nhầm và giữ cho lớp giám sát luôn theo kịp thực tế vận hành ứng dụng web.</p>
+    </section>
+
+    <footer class="doc-footer">
+      <p>Tài liệu đọc hiểu tổng hợp toàn mạch báo cáo môn Web Security (Chương 1 – Chương 8) · Đề tài Hệ thống phát hiện xâm nhập Snort 3 trên ứng dụng Web.</p>
+    </footer>
+  </main>
+</body>
+</html>
