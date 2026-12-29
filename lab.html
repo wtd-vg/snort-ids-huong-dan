@@ -138,9 +138,11 @@ WORKDIR /work</code></pre></figure><figure class="rxb lines"><figcaption>Dockerf
 <figure class="cmd host"><figcaption><span>Máy thật, trong thư mục snort-lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>docker save -o snort-lab.tar snort-lab:3.13.3</code></pre></figure><figure class="cmd host"><figcaption><span>Máy thật, trong thư mục snort-lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>docker load -i snort-lab.tar</code></pre></figure>
 <h3>Vào container lab</h3>
 <p>Từ đây, phần lớn lệnh chạy trong container này. Thư mục <code>/work</code> bên trong chính là <code>snort-lab</code> ngoài máy thật.</p>
+<p>Khối lệnh thứ hai chép file cấu hình mặc định vào <code>conf/</code>, rồi chép thêm <code>file_magic.rules</code> ra ngay <code>/work</code>. Bắt buộc có bước chép này: <code>snort.lua</code> gọi <code>file_magic.rules</code> bằng tên trần, nên Snort tìm nó ở thư mục đang chạy; thiếu thì mọi lệnh chạy từ <code>/work</code> sẽ báo lỗi <code>can't open file_magic.rules</code>.</p>
 <figure class="cmd host"><figcaption><span>Máy thật, trong thư mục snort-lab</span><button type="button" class="copy">Chép</button></figcaption><pre><code>docker run --rm -it --name lab --network dvwa_dvwa -v &quot;${PWD}:/work&quot; snort-lab:3.13.3 bash</code></pre></figure><figure class="cmd lab"><figcaption><span>Trong container lab, thư mục /work</span><button type="button" class="copy">Chép</button></figcaption><pre><code>snort -V
 curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; http://dvwa/vulnerabilities/sqli/
 cp /opt/snort/etc/snort/snort.lua /opt/snort/etc/snort/snort_defaults.lua conf/
+cp /opt/snort/etc/snort/file_magic.rules .
 cp conf/snort.lua conf/lab.lua
 snort -T -c conf/lab.lua</code></pre></figure>
 <p class="ok"><b>Đạt khi</b> thấy 3.13.3.0, mã 200, và Snort báo cấu hình hợp lệ.</p></section><section id="script" data-who="all"><h2>4. Hai script dùng chung và lần chạy đầu</h2>
